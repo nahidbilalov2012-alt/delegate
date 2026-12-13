@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DelegateAI — AI War Room for Model UN Delegates</title>
+  <meta name="description" content="Generate timed committee speeches, dissect study guides, counter POIs, and export print-ready .docx resolutions in seconds." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050811',
+            card: '#0B1120',
+            gold: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .glass {
+      background: rgba(13, 19, 36, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-gold {
+      background: linear-gradient(145deg, rgba(24, 34, 60, 0.85), rgba(11, 17, 32, 0.92));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 50px rgba(245, 158, 11, 0.12);
+    }
+    .glow-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body class="grid-bg antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Ambient Glows -->
+  <div class="glow-orb w-96 h-96 bg-amber-500/20 -top-24 left-1/4"></div>
+  <div class="glow-orb w-96 h-96 bg-sky-500/15 top-40 right-10"></div>
+
+  <!-- Floating Navbar -->
+  <header class="sticky top-4 z-50 px-4">
+    <nav class="max-w-5xl mx-auto glass rounded-2xl px-5 py-3 flex items-center justify-between shadow-2xl">
+      <a href="#" class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-white">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"></span>
+        DelegateAI
+      </a>
+      <div class="hidden md:flex items-center gap-7 text-sm text-slate-300 font-medium">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#preview" class="hover:text-white transition">Live Demo</a>
+        <a href="#pricing" class="hover:text-white transition">72h Pass</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
+           class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20">
+          Launch War Room →
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-20 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-xs font-mono text-amber-300 mb-6">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      BUILT FOR MUN DELEGATES • INSTANT WAR ROOM
+    </div>
+
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] bg-gradient-to-b from-white via-white to-slate-400 bg-clip-text text-transparent max-w-3xl mx-auto">
+      Dominate Committee Before Unmod Even Starts.
+    </h1>
+
+    <p class="mt-5 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+      Turn your background guide into timed floor speeches, bloc &amp; POI counter-strategies, and print-ready <span class="text-slate-200 font-mono text-sm">.docx</span> draft resolutions in seconds.
+    </p>
+
+    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+      <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
+         class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm sm:text-base transition shadow-xl shadow-amber-500/25">
+        ✨ Try 1 Free Speech Now
+      </a>
+      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener"
+         class="w-full sm:w-auto px-7 py-3.5 rounded-xl glass hover:border-amber-400/50 text-white font-semibold text-sm sm:text-base transition">
+        Get 72-Hour Pass — $6
+      </a>
+    </div>
+
+    <p class="mt-4 text-xs text-slate-500 font-mono">
+      No subscription • Instant Gumroad license key • Works on phone &amp; laptop
+    </p>
+  </section>
+
+  <!-- Interactive Window Preview -->
+  <section id="preview" class="relative z-10 max-w-5xl mx-auto px-4 pb-24">
+    <div class="glass rounded-3xl p-4 sm:p-6 shadow-2xl border border-white/10">
+      <!-- Window Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          <span class="ml-2 text-xs font-mono text-slate-400">delegate-ai.streamlit.app — War Room Preview</span>
+        </div>
+        <div class="flex gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-white/5">
+          <button onclick="switchDemo('speech')" id="btn-speech"
+                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">
+            45s Floor Speech
+          </button>
+          <button onclick="switchDemo('poi')" id="btn-poi"
+                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            POI Defense
+          </button>
+          <button onclick="switchDemo('res')" id="btn-res"
+                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            .docx Resolution
+          </button>
+        </div>
+      </div>
+
+      <!-- Demo Body -->
+      <div class="grid md:grid-cols-12 gap-5 items-stretch">
+        <div class="md:col-span-4 bg-slate-950/70 rounded-2xl p-4 border border-white/5 flex flex-col justify-between">
+          <div class="space-y-3 text-left">
+            <div>
+              <span class="text-[11px] font-mono uppercase text-slate-500">Committee</span>
+              <div class="mt-1 px-3 py-2 rounded-lg bg-slate-900 text-sm text-slate-200 border border-white/5">UNSC • Emergency Session</div>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono uppercase text-slate-500">Delegation</span>
+              <div class="mt-1 px-3 py-2 rounded-lg bg-slate-900 text-sm text-slate-200 border border-white/5">Republic of Azerbaijan</div>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono uppercase text-slate-500">Study Guide Sync</span>
+              <div class="mt-1 px-3 py-2 rounded-lg bg-emerald-500/10 text-xs font-mono text-emerald-300 border border-emerald-500/20">✓ Background_Guide_2026.pdf</div>
+            </div>
+          </div>
+          <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
+             class="mt-5 block text-center py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+            Test With Your Own Topic →
+          </a>
+        </div>
+
+        <div class="md:col-span-8 bg-slate-950/90 rounded-2xl p-5 border border-amber-500/20 text-left flex flex-col justify-between">
+          <div id="demo-content" class="text-sm sm:text-base text-slate-200 leading-relaxed space-y-3"></div>
+          <div class="mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-slate-500">
+            <span id="demo-meta">~95 words • Paced for 45s gavel limit</span>
+            <span class="text-amber-400">Ready for floor delivery</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid Features -->
+  <section id="features" class="relative z-10 max-w-5xl mx-auto px-4 pb-24">
+    <div class="text-center mb-12">
+      <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Everything You Need in Committee</span>
+      <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">Built for Fast Unmods &amp; Sharp Speeches</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="glass rounded-2xl p-6 md:col-span-2">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-lg mb-4">📚</div>
+        <h3 class="text-lg font-bold text-white">Background Guide PDF Sync</h3>
+        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+          Upload your chair’s study guide PDF once. Every speech, bloc pitch, and operative clause automatically pulls real committee mandates, stats, and terminology—no generic fluff.
+        </p>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-lg mb-4">⏱️</div>
+        <h3 class="text-lg font-bold text-white">Exact Time Pacing</h3>
+        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+          Pick 30s, 45s, 60s, or 90s. Speeches are calibrated to natural speaking speed so you never get cut off by the gavel mid-sentence.
+        </p>
+      </div>
+
+      <div class="glass rounded-2xl p-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg mb-4">🛡️</div>
+        <h3 class="text-lg font-bold text-white">POI &amp; Bloc Counter-Matrix</h3>
+        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+          Anticipate attacks on funding, sovereignty, or mandate scope before rival blocs raise their placards.
+        </p>
+      </div>
+
+      <div class="glass rounded-2xl p-6 md:col-span-2">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-lg mb-4">📜</div>
+        <h3 class="text-lg font-bold text-white">1-Click Print-Ready .docx Resolution Export</h3>
+        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+          Stop wasting unmoderated caucus formatting Word margins. Export a clean <span class="font-mono text-slate-200">.docx</span> draft resolution with italicized preambulatory clauses and underlined operative verbs ready for chairs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="relative z-10 max-w-4xl mx-auto px-4 pb-24">
+    <div class="text-center mb-12">
+      <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Simple Conference Pricing</span>
+      <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">One Weekend Conference. One $6 Pass.</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 items-stretch">
+      <!-- Free Tier -->
+      <div class="glass rounded-3xl p-7 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-mono uppercase text-slate-400">Free Preview</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-4xl font-extrabold text-white">$0</span>
+            <span class="text-sm text-slate-400">/ instant test</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-400">Test DelegateAI on your committee and country before buying.</p>
+          <ul class="mt-6 space-y-3 text-sm text-slate-300">
+            <li class="flex items-center gap-2.5"><span class="text-amber-400">✓</span> 1 timed committee floor speech</li>
+            <li class="flex items-center gap-2.5"><span class="text-amber-400">✓</span> Custom committee, country &amp; topic</li>
+            <li class="flex items-center gap-2.5 text-slate-500"><span>✕</span> Study guide PDF upload</li>
+            <li class="flex items-center gap-2.5 text-slate-500"><span>✕</span> Formatted .docx resolution export</li>
+          </ul>
+        </div>
+        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
+           class="mt-8 block text-center py-3 rounded-xl glass hover:border-white/25 font-semibold text-sm text-white transition">
+          Try Free Speech →
+        </a>
+      </div>
+
+      <!-- $6 Pass -->
+      <div class="glass-gold rounded-3xl p-7 flex flex-col justify-between relative">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase text-amber-300">72-Hour Conference Pass</span>
+            <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">MOST POPULAR</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-4xl font-extrabold text-white">$6</span>
+            <span class="text-sm text-slate-300">/ one-time pass</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-300">Full War Room access across an entire 3-day MUN conference.</p>
+          <ul class="mt-6 space-y-3 text-sm text-slate-100">
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Unlimited timed speeches (30s–120s)</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Background / Study Guide PDF sync</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Bloc strategy &amp; POI counter-responses</li>
+            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Unlimited 1-click .docx resolution downloads</li>
+          </ul>
+        </div>
+        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener"
+           class="mt-8 block text-center py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 font-bold text-sm text-slate-950 transition shadow-lg shadow-amber-500/25">
+          Unlock 72-Hour Pass ($6) →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="relative z-10 max-w-3xl mx-auto px-4 pb-24">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-center mb-8">Frequently Asked Questions</h2>
+    <div class="space-y-3">
+      <details class="glass rounded-2xl p-5 group">
+        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
+          How do I unlock the War Room after paying $6?
+          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+          Right after checkout on Gumroad, you receive an instant license key on screen and in your email receipt. Paste that key into the War Room unlock box on DelegateAI to unlock all tools immediately.
+        </p>
+      </details>
+
+      <details class="glass rounded-2xl p-5 group">
+        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
+          Is this a recurring monthly subscription?
+          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+          No. It’s a single $6 one-time payment built around a 3-day conference weekend—no auto-renewals or hidden charges.
+        </p>
+      </details>
+
+      <details class="glass rounded-2xl p-5 group">
+        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
+          Can I use it on both my phone and laptop during committee?
+          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+          Yes. Each Gumroad license key works across up to 3 devices, so you can prep on your laptop in unmod and pull up speeches or POIs on your phone at the podium.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-8 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>© 2026 DelegateAI • Built for Model UN Delegates</span>
+      <div class="flex gap-5">
+        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener" class="hover:text-slate-300">War Room App</a>
+        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener" class="hover:text-slate-300">Get Pass</a>
+        <a href="https://instagram.com/delegateai.mun" target="_blank" rel="noopener" class="hover:text-slate-300">@delegateai.mun</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const demos = {
+      speech: {
+        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Floor Speech • 45 Seconds</p>
+               <p>"Honorable Chair, fellow delegates — the Republic of Azerbaijan takes the floor at a decisive moment for cross-border digital infrastructure. While connectivity has accelerated trade, fragmented regulatory frameworks leave developing economies exposed to supply disruptions and uneven standards.</p>
+               <p>Azerbaijan urges this committee to adopt interoperable transit protocols, phased technical capacity-building, and transparent reporting mechanisms that respect national sovereignty while delivering measurable regional resilience. Thank you."</p>`,
+        meta: "~86 words • Calibrated for a 45s speakers' list slot"
+      },
+      poi: {
+        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Anticipated POI &amp; Podium Rebuttal</p>
+               <p><strong class="text-white">Rival Bloc POI:</strong> "How does the sponsor expect developing states to fund these compliance audits without diverting domestic budgets?"</p>
+               <p><strong class="text-emerald-400">Your Rebuttal:</strong> "Operative Clause 2 explicitly pairs phased implementation timelines with voluntary multilateral technical grants—ensuring zero mandatory fiscal burden on developing delegations."</p>`,
+        meta: "3 likely POIs generated from Study Guide Section 3"
+      },
+      res: {
+        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Formatted .docx Output Preview</p>
+               <p class="italic text-slate-300">The Economic and Financial Committee,</p>
+               <p class="italic text-slate-300">Deeply concerned by cross-border disruptions, resource gaps, and slow institutional response,</p>
+               <p><span class="underline text-white font-semibold">1. Calls upon</span> Member States to establish transparent coordination mechanisms and share technical best practices;</p>
+               <p><span class="underline text-white font-semibold">2. Urges</span> international institutions to support voluntary capacity-building initiatives.</p>`,
+        meta: "Exported as azerbaijan_draft_resolution.docx"
+      }
+    };
+
+    function switchDemo(key) {
+      document.getElementById('demo-content').innerHTML = demos[key].html;
+      document.getElementById('demo-meta').textContent = demos[key].meta;
+      document.querySelectorAll('.demo-tab').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-slate-950');
+        btn.classList.add('text-slate-400');
+      });
+      const active = document.getElementById('btn-' + key);
+      active.classList.add('bg-amber-500', 'text-slate-950');
+      active.classList.remove('text-slate-400');
+    }
+
+    switchDemo('speech');
+  </script>
+</body>
+</html>
