@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delegate AI — Diplomatic Speech Desk for Model UN</title>
+  <title>Delegate AI — Diplomatic Speech Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
@@ -48,7 +48,7 @@
       padding: 0 24px;
     }
 
-    /* Navigation */
+    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -117,7 +117,7 @@
       }
     }
 
-    /* Hero / Speech Desk */
+    /* Hero */
     .hero {
       padding: 48px 0 64px;
       display: grid;
@@ -201,7 +201,7 @@
       border-color: var(--ink);
     }
 
-    /* Form Controls */
+    /* Form */
     .form-panel {
       display: flex;
       flex-direction: column;
@@ -251,7 +251,7 @@
       gap: 10px;
     }
 
-    /* Editable Paper Sheet */
+    /* Paper Sheet */
     .paper-sheet {
       background-color: var(--paper);
       border: 1px solid var(--border);
@@ -340,7 +340,7 @@
       gap: 16px;
     }
 
-    /* Section Defaults */
+    /* Sections */
     section.block {
       padding: 64px 0;
       border-bottom: 1px solid var(--border);
@@ -364,7 +364,7 @@
       color: var(--muted);
     }
 
-    /* Committees Strip */
+    /* Committees */
     .committee-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -389,7 +389,7 @@
       color: var(--muted);
     }
 
-    /* Pricing Section ($6) */
+    /* Pricing */
     .pricing-wrap {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -502,7 +502,6 @@
       max-width: 760px;
       display: flex;
       flex-direction: column;
-      gap: 0;
       border-top: 1px solid var(--border);
     }
 
@@ -571,7 +570,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="container nav-inner">
       <div class="brand">
@@ -590,7 +588,6 @@
 
   <main class="container">
 
-    <!-- Hero & Interactive Preview Desk -->
     <section class="hero">
       <div>
         <div class="eyebrow">Model UN Speech Drafting</div>
@@ -652,7 +649,6 @@
         </form>
       </div>
 
-      <!-- Editable Paper Sheet -->
       <div class="paper-sheet" aria-label="Speech preview">
         <div class="paper-header">
           <div>
@@ -685,7 +681,6 @@ Thank you, Chair.</div>
       </div>
     </section>
 
-    <!-- Supported Committees -->
     <section id="committees" class="block">
       <div class="section-head">
         <div class="eyebrow">Coverage</div>
@@ -709,14 +704,13 @@ Thank you, Chair.</div>
       </div>
     </section>
 
-    <!-- Pricing ($6) -->
     <section id="pricing" class="block">
       <div class="pricing-wrap">
         <div>
           <div class="eyebrow">Simple Pricing</div>
           <h2 style="font-family:'Source Serif 4',Georgia,serif;font-size:2rem;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;">One conference fee. No monthly traps.</h2>
           <p style="color:var(--muted);font-size:0.96rem;margin-bottom:16px;">Most MUN prep tools lock delegates into expensive subscriptions you forget to cancel after the conference weekend. Delegate AI is a flat $6 one-time purchase.</p>
-          <p style="color:var(--muted);font-size:0.88rem;">Instant access to the full Delegate AI generator app right after payment on Gumroad.</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Instant access to the full Delegate AI Live MUN War Room app right after payment on Gumroad.</p>
         </div>
 
         <div class="price-card">
@@ -737,7 +731,6 @@ Thank you, Chair.</div>
       </div>
     </section>
 
-    <!-- Delegate Comments / Reviews -->
     <section id="reviews" class="block">
       <div class="section-head">
         <div class="eyebrow">Feedback</div>
@@ -770,7 +763,6 @@ Thank you, Chair.</div>
       </div>
     </section>
 
-    <!-- FAQ -->
     <section id="faq" class="block" style="border-bottom:none;">
       <div class="section-head">
         <div class="eyebrow">Questions</div>
@@ -880,4 +872,3 @@ Thank you, Chair.</div>
 
 </body>
 </html>
-
