@@ -15,20 +15,11 @@
       --muted: #5C5C57;
       --border: #E2E2DC;
       --accent: #005B8F;
-      --accent-hover: #004670;
       --subtle: #F1F0EB;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       background-color: var(--bg);
       color: var(--ink);
@@ -36,536 +27,183 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: sticky; top: 0; z-index: 20;
       background-color: rgba(248, 247, 244, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
-
     .nav-inner {
-      height: 68px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      height: 68px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
     }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: baseline; gap: 10px; }
     .brand-name {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.38rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      font-size: 1.38rem; font-weight: 600; letter-spacing: -0.02em;
     }
-
     .brand-tag {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
     }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    nav a:hover {
-      color: var(--ink);
-    }
-
+    nav { display: flex; align-items: center; gap: 24px; font-size: 0.88rem; color: var(--muted); }
+    nav a:hover { color: var(--ink); }
     .nav-cta {
-      background-color: var(--ink);
-      color: #FFFFFF !important;
-      padding: 8px 14px;
-      border-radius: 3px;
-      font-weight: 500;
-      transition: background-color 0.15s ease;
+      background-color: var(--ink); color: #FFFFFF !important;
+      padding: 8px 14px; border-radius: 3px; font-weight: 500;
     }
+    .nav-cta:hover { background-color: var(--accent); }
+    @media (max-width: 720px) { nav a:not(.nav-cta) { display: none; } }
 
-    .nav-cta:hover {
-      background-color: var(--accent);
-    }
-
-    @media (max-width: 720px) {
-      nav a:not(.nav-cta) {
-        display: none;
-      }
-    }
-
-    /* Hero */
     .hero {
       padding: 48px 0 64px;
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 44px;
-      align-items: start;
+      display: grid; grid-template-columns: 390px 1fr; gap: 44px; align-items: start;
       border-bottom: 1px solid var(--border);
     }
-
     @media (max-width: 920px) {
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 32px;
-        padding: 32px 0 48px;
-      }
+      .hero { grid-template-columns: 1fr; gap: 32px; padding: 32px 0 48px; }
     }
 
     .eyebrow {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--accent); font-weight: 600; margin-bottom: 10px;
     }
-
     .hero h1 {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 2.35rem;
-      font-weight: 500;
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      margin-bottom: 14px;
+      font-size: 2.35rem; font-weight: 500; line-height: 1.12;
+      letter-spacing: -0.025em; margin-bottom: 14px;
     }
-
-    .hero-sub {
-      font-size: 0.96rem;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
+    .hero-sub { font-size: 0.96rem; color: var(--muted); margin-bottom: 24px; }
+    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
 
     .btn-primary, .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 11px 18px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 500;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      border-radius: 3px; cursor: pointer; transition: all 0.15s ease;
     }
+    .btn-primary { background-color: var(--ink); color: #FFFFFF; border: 1px solid var(--ink); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent); border-color: var(--accent); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary { background-color: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .btn-secondary:hover { background-color: var(--subtle); border-color: var(--ink); }
 
-    .btn-primary {
-      background-color: var(--ink);
-      color: #FFFFFF;
-      border: 1px solid var(--ink);
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .btn-secondary {
-      background-color: transparent;
-      color: var(--ink);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--subtle);
-      border-color: var(--ink);
-    }
-
-    /* Form */
     .form-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 14px;
+      padding-top: 20px; border-top: 1px solid var(--border);
     }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
+    .field { display: flex; flex-direction: column; gap: 5px; }
     label {
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
+      font-size: 0.74rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
     }
-
     input, select, textarea {
-      width: 100%;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      color: var(--ink);
-      background-color: var(--paper);
-      border: 1px solid var(--border);
-      padding: 9px 11px;
-      border-radius: 3px;
-      outline: none;
+      width: 100%; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink);
+      background-color: var(--paper); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 3px; outline: none;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 68px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
+    .quota-note {
+      font-size: 0.82rem; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-
-    textarea {
-      resize: vertical;
-      min-height: 68px;
+    .quota-badge {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 2px; background: var(--subtle); border: 1px solid var(--border);
     }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .cheat-box {
+      display: flex; gap: 8px; margin-top: 6px;
     }
+    .cheat-msg { font-size: 0.82rem; margin-top: 4px; color: var(--accent); }
+    .cheat-msg.err { color: #991B1B; }
 
-    /* Paper Sheet */
     .paper-sheet {
-      background-color: var(--paper);
-      border: 1px solid var(--border);
-      padding: 36px 40px;
-      border-radius: 3px;
+      background-color: var(--paper); border: 1px solid var(--border);
+      padding: 36px 40px; border-radius: 3px;
     }
-
-    @media (max-width: 600px) {
-      .paper-sheet {
-        padding: 22px 18px;
-      }
-    }
+    @media (max-width: 600px) { .paper-sheet { padding: 22px 18px; } }
 
     .paper-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 22px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px; flex-wrap: wrap;
     }
-
     .paper-meta {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 3px;
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); font-weight: 600; margin-bottom: 3px;
     }
-
-    .paper-title {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 500;
-    }
-
-    .paper-actions {
-      display: flex;
-      gap: 8px;
-    }
-
+    .paper-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.35rem; font-weight: 500; }
+    .paper-actions { display: flex; gap: 8px; }
     .btn-ghost {
-      background-color: transparent;
-      color: var(--ink);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      border-radius: 3px;
-      cursor: pointer;
+      background-color: transparent; color: var(--ink); border: 1px solid var(--border);
+      padding: 5px 11px; font-size: 0.78rem; font-weight: 500; border-radius: 3px; cursor: pointer;
     }
-
-    .btn-ghost:hover {
-      background-color: var(--subtle);
-      border-color: var(--ink);
-    }
+    .btn-ghost:hover { background-color: var(--subtle); border-color: var(--ink); }
 
     .speech-body {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.1rem;
-      line-height: 1.78;
-      color: var(--ink);
-      min-height: 290px;
-      outline: none;
-      white-space: pre-wrap;
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.1rem; line-height: 1.78;
+      color: var(--ink); min-height: 290px; outline: none; white-space: pre-wrap;
     }
-
     .paper-footer {
-      margin-top: 26px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.79rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 8px;
+      margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.79rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
     }
+    .stats { display: flex; gap: 16px; }
 
-    .stats {
-      display: flex;
-      gap: 16px;
-    }
-
-    /* Sections */
-    section.block {
-      padding: 64px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-head {
-      max-width: 640px;
-      margin-bottom: 32px;
-    }
-
+    section.block { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .section-head { max-width: 640px; margin-bottom: 32px; }
     .section-head h2 {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.85rem;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.85rem;
+      font-weight: 500; letter-spacing: -0.02em; margin-bottom: 8px;
     }
+    .section-head p { font-size: 0.95rem; color: var(--muted); }
 
-    .section-head p {
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
+    .committee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .committee-item { background-color: var(--paper); border: 1px solid var(--border); padding: 14px 16px; border-radius: 3px; }
+    .committee-item strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .committee-item span { font-size: 0.8rem; color: var(--muted); }
 
-    /* Committees */
-    .committee-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
+    .pricing-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    @media (max-width: 820px) { .pricing-wrap { grid-template-columns: 1fr; gap: 24px; } }
+    .price-card { background-color: var(--paper); border: 1px solid var(--ink); padding: 36px; border-radius: 3px; }
+    .price-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+    .price-amount { font-family: 'Source Serif 4', Georgia, serif; font-size: 3rem; font-weight: 500; line-height: 1; margin-bottom: 6px; }
+    .price-note { font-size: 0.86rem; color: var(--muted); margin-bottom: 22px; }
+    .check-list { list-style: none; margin-bottom: 26px; display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem; }
+    .check-list li { padding-left: 20px; position: relative; }
+    .check-list li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 600; }
 
-    .committee-item {
-      background-color: var(--paper);
-      border: 1px solid var(--border);
-      padding: 14px 16px;
-      border-radius: 3px;
-    }
-
-    .committee-item strong {
-      display: block;
-      font-size: 0.88rem;
-      margin-bottom: 2px;
-    }
-
-    .committee-item span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* Pricing */
-    .pricing-wrap {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: center;
-    }
-
-    @media (max-width: 820px) {
-      .pricing-wrap {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-    }
-
-    .price-card {
-      background-color: var(--paper);
-      border: 1px solid var(--ink);
-      padding: 36px;
-      border-radius: 3px;
-    }
-
-    .price-label {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .price-amount {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 3rem;
-      font-weight: 500;
-      line-height: 1;
-      margin-bottom: 6px;
-    }
-
-    .price-note {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
-
-    .check-list {
-      list-style: none;
-      margin-bottom: 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 0.92rem;
-    }
-
-    .check-list li {
-      padding-left: 20px;
-      position: relative;
-    }
-
-    .check-list li::before {
-      content: "—";
-      position: absolute;
-      left: 0;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Reviews */
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .reviews-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 860px) { .reviews-grid { grid-template-columns: 1fr; } }
     .review-card {
-      background-color: var(--paper);
-      border: 1px solid var(--border);
-      padding: 24px;
-      border-radius: 3px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
+      background-color: var(--paper); border: 1px solid var(--border); padding: 24px; border-radius: 3px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
     }
+    .review-card p { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.02rem; line-height: 1.6; }
+    .review-author { font-size: 0.82rem; color: var(--muted); }
+    .review-author strong { display: block; color: var(--ink); font-weight: 600; }
 
-    .review-card p {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.02rem;
-      line-height: 1.6;
-    }
-
-    .review-author {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .review-author strong {
-      display: block;
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* FAQ */
-    .faq-list {
-      max-width: 760px;
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--border);
-    }
-
-    details {
-      border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-    }
-
+    .faq-list { max-width: 760px; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    details { border-bottom: 1px solid var(--border); padding: 18px 0; }
     summary {
-      font-weight: 500;
-      font-size: 0.98rem;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-weight: 500; font-size: 0.98rem; cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
     }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 10px; font-size: 0.92rem; color: var(--muted); max-width: 680px; }
 
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::after {
-      content: "+";
-      color: var(--muted);
-      font-size: 1.2rem;
-    }
-
-    details[open] summary::after {
-      content: "−";
-    }
-
-    details p {
-      margin-top: 10px;
-      font-size: 0.92rem;
-      color: var(--muted);
-      max-width: 680px;
-    }
-
-    /* Footer */
     footer {
-      padding: 32px 0 48px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 12px;
+      padding: 32px 0 48px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; gap: 12px;
     }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    footer a {
-      color: var(--ink);
-      border-bottom: 1px solid var(--border);
-    }
-
-    footer a:hover {
-      border-color: var(--ink);
-    }
+    .footer-links { display: flex; gap: 20px; }
+    footer a { color: var(--ink); border-bottom: 1px solid var(--border); }
+    footer a:hover { border-color: var(--ink); }
   </style>
 </head>
 <body>
@@ -592,7 +230,7 @@
       <div>
         <div class="eyebrow">Model UN Speech Drafting</div>
         <h1>Draft speeches built for committee.</h1>
-        <p class="hero-sub">Structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and exact speaking time—without sounding generic.</p>
+        <p class="hero-sub">Structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and exact speaking time.</p>
 
         <div class="hero-cta-row">
           <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary">Buy Access ($6)</a>
@@ -600,6 +238,11 @@
         </div>
 
         <form id="speechForm" class="form-panel">
+          <div class="quota-note">
+            <span id="quotaText">1 free preview remaining</span>
+            <span class="quota-badge" id="quotaBadge">1-Time Pass</span>
+          </div>
+
           <div class="field">
             <label for="committee">Preview Committee</label>
             <select id="committee">
@@ -645,7 +288,17 @@
             <input type="text" id="tone" value="Cross-border connectivity, blended finance, local capacity" />
           </div>
 
-          <button type="submit" class="btn-primary">Preview Draft</button>
+          <button type="submit" class="btn-primary" id="generateBtn">Generate Free Preview (1 Use)</button>
+
+          <div id="unlockPanel" style="display:none; padding-top:8px;">
+            <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%; margin-bottom:8px;">Unlock Full War Room — $6</a>
+            <label for="cheatInput">One-Time Cheat / Preview Code</label>
+            <div class="cheat-box">
+              <input type="text" id="cheatInput" placeholder="Enter 1-time code..." autocomplete="off" />
+              <button type="button" class="btn-secondary" id="cheatBtn">Redeem</button>
+            </div>
+            <div class="cheat-msg" id="cheatMsg"></div>
+          </div>
         </form>
       </div>
 
@@ -687,7 +340,6 @@ Thank you, Chair.</div>
         <h2>Built for standard UN and THIMUN committees.</h2>
         <p>Every draft adapts its diplomatic phrasing, mandate boundaries, and call to action to the actual council you are representing.</p>
       </div>
-
       <div class="committee-grid">
         <div class="committee-item"><strong>UNSC</strong><span>Security Council</span></div>
         <div class="committee-item"><strong>ECOSOC</strong><span>Economic &amp; Social Council</span></div>
@@ -709,23 +361,18 @@ Thank you, Chair.</div>
         <div>
           <div class="eyebrow">Simple Pricing</div>
           <h2 style="font-family:'Source Serif 4',Georgia,serif;font-size:2rem;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;">One conference fee. No monthly traps.</h2>
-          <p style="color:var(--muted);font-size:0.96rem;margin-bottom:16px;">Most MUN prep tools lock delegates into expensive subscriptions you forget to cancel after the conference weekend. Delegate AI is a flat $6 one-time purchase.</p>
-          <p style="color:var(--muted);font-size:0.88rem;">Instant access to the full Delegate AI Live MUN War Room app right after payment on Gumroad.</p>
+          <p style="color:var(--muted);font-size:0.96rem;margin-bottom:16px;">Try 1 free speech preview here, then unlock the full 72-Hour Conference Pass on Gumroad for unlimited speeches, PDF study-guide sync, and .docx resolutions.</p>
         </div>
-
         <div class="price-card">
-          <div class="price-label">Full Access Pass</div>
+          <div class="price-label">72-Hour Conference Pass</div>
           <div class="price-amount">$6</div>
           <div class="price-note">One-time payment via Gumroad · Instant access</div>
-
           <ul class="check-list">
-            <li>Full access to all 12+ UN &amp; crisis committees</li>
-            <li>Custom speaking times (45s, 60s, 90s, 2 min)</li>
-            <li>Country-accurate policy framing &amp; opening statements</li>
-            <li>Editable output with live word count &amp; delivery timer</li>
-            <li>One-click copy and <code>.txt</code> download</li>
+            <li>Unlimited floor speeches across all committees</li>
+            <li>Background / study guide PDF sync</li>
+            <li>Bloc &amp; POI strategy packs</li>
+            <li>Formatted .docx draft resolutions</li>
           </ul>
-
           <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%;">Buy &amp; Open Delegate AI — $6</a>
         </div>
       </div>
@@ -737,28 +384,18 @@ Thank you, Chair.</div>
         <h2>What delegates say.</h2>
         <p>Notes from students using Delegate AI during conference prep and committee sessions.</p>
       </div>
-
       <div class="reviews-grid">
         <div class="review-card">
           <p>“Way cleaner than generic chatbots. It actually stayed inside the ECOSOC mandate and hit my 60-second limit on the first try.”</p>
-          <div class="review-author">
-            <strong>Aylin M.</strong>
-            <span>Delegate · ECOSOC</span>
-          </div>
+          <div class="review-author"><strong>Aylin M.</strong><span>Delegate · ECOSOC</span></div>
         </div>
         <div class="review-card">
           <p>“Used it before THIMUN-style lobbying to structure my opening stance and tighten my policy points. Worth the $6 easily.”</p>
-          <div class="review-author">
-            <strong>Murad K.</strong>
-            <span>Delegate · GA1 (DISEC)</span>
-          </div>
+          <div class="review-author"><strong>Murad K.</strong><span>Delegate · GA1 (DISEC)</span></div>
         </div>
         <div class="review-card">
           <p>“The word-count pacing timer saved me from getting cut off by the Chair twice during GSL.”</p>
-          <div class="review-author">
-            <strong>Sofiia R.</strong>
-            <span>Delegate · HRC</span>
-          </div>
+          <div class="review-author"><strong>Sofiia R.</strong><span>Delegate · HRC</span></div>
         </div>
       </div>
     </section>
@@ -768,19 +405,14 @@ Thank you, Chair.</div>
         <div class="eyebrow">Questions</div>
         <h2>Frequently asked</h2>
       </div>
-
       <div class="faq-list">
         <details>
-          <summary>How do I get the full tool after paying $6?</summary>
-          <p>Once your payment completes on Gumroad, you get direct access to the main Delegate AI Live MUN War Room app where you can generate, edit, copy, and download speeches across all supported committees.</p>
+          <summary>Why can I only generate one free speech here?</summary>
+          <p>The intro desk gives you a single one-time preview. The $6 72-Hour Conference Pass unlocks unlimited generations, PDF uploads, and .docx resolutions in the War Room.</p>
         </details>
         <details>
           <summary>Is this a monthly subscription?</summary>
-          <p>No. It is a $6 one-time payment—no recurring charges.</p>
-        </details>
-        <details>
-          <summary>Does it work for both THIMUN and Harvard-style conferences?</summary>
-          <p>Yes. You can adjust the policy focus and speaking time to match GSL statements, opening speeches, or committee-specific lobbying remarks.</p>
+          <p>No. It is a $6 one-time payment on Gumroad.</p>
         </details>
       </div>
     </section>
@@ -797,7 +429,20 @@ Thank you, Chair.</div>
   </footer>
 
   <script>
+    const USED_KEY = 'delegateai_free_preview_used_v1';
+    const CHEAT_USED_KEY = 'delegateai_cheat_used_v1';
+    // Change this code if you want your own secret 1-time override code
+    const ONE_TIME_CHEAT_CODES = ['DELEGATE1', 'WARROOM1'];
+
     const form = document.getElementById('speechForm');
+    const generateBtn = document.getElementById('generateBtn');
+    const quotaText = document.getElementById('quotaText');
+    const quotaBadge = document.getElementById('quotaBadge');
+    const unlockPanel = document.getElementById('unlockPanel');
+    const cheatInput = document.getElementById('cheatInput');
+    const cheatBtn = document.getElementById('cheatBtn');
+    const cheatMsg = document.getElementById('cheatMsg');
+
     const output = document.getElementById('speechOutput');
     const paperMeta = document.getElementById('paperMeta');
     const paperTitle = document.getElementById('paperTitle');
@@ -805,6 +450,26 @@ Thank you, Chair.</div>
     const estTimeEl = document.getElementById('estTime');
     const copyBtn = document.getElementById('copyBtn');
     const downloadBtn = document.getElementById('downloadBtn');
+
+    function isLocked() {
+      return localStorage.getItem(USED_KEY) === 'true';
+    }
+
+    function syncQuotaUI() {
+      if (isLocked()) {
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'Free Preview Used';
+        quotaText.textContent = '0 free previews left';
+        quotaBadge.textContent = 'Locked';
+        unlockPanel.style.display = 'block';
+      } else {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Free Preview (1 Use)';
+        quotaText.textContent = '1 free preview remaining';
+        quotaBadge.textContent = '1-Time Pass';
+        unlockPanel.style.display = 'none';
+      }
+    }
 
     function updateStats() {
       const text = output.innerText.trim();
@@ -817,18 +482,21 @@ Thank you, Chair.</div>
     function generatePreview({ committee, country, time, agenda, tone }) {
       const focus = tone.trim() || 'multilateral cooperation, measurable accountability, and regional capacity-building';
       const salutation = 'Honorable Chair, distinguished delegates,';
-
       const templates = {
         45: `${salutation}\n\nAddressing ${agenda.toLowerCase()} requires immediate, coordinated action rather than repetitive debate. The delegation of ${country} emphasizes that progress depends on ${focus.toLowerCase()}.\n\nIn ${committee}, we must prioritize practical mechanisms with clear timelines, transparent funding, and equal participation. ${country} stands ready to collaborate with all blocs to deliver a realistic resolution.\n\nThank you, Chair.`,
         60: `${salutation}\n\nThe question of ${agenda.toLowerCase()} stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to respond.\n\nThe delegation of ${country} believes effective policy in ${committee} must rest on ${focus.toLowerCase()}. Rather than repeating broad commitments, our bloc should design implementable clauses backed by realistic financing and verifiable benchmarks.\n\nWe look forward to constructive lobbying and invite every delegation to join us in turning consensus into action.\n\nThank you, Chair.`,
         90: `${salutation}\n\nAcross every region represented in this room, the realities surrounding ${agenda.toLowerCase()} test whether multilateralism can still deliver tangible results. Too often, past resolutions have articulated sound principles while leaving the hardest operational questions unanswered.\n\nThe delegation of ${country} enters ${committee} with a clear conviction: lasting solutions require ${focus.toLowerCase()}. This means aligning national priorities with international standards, ensuring equitable access to technical expertise, and protecting vulnerable populations from unintended economic shocks.\n\nSpecifically, our delegation proposes three pillars for today's working papers: first, transparent reporting mechanisms; second, targeted public-private partnerships that lower barriers to entry; and third, regional coordination hubs that translate policy into local implementation.\n\nDiplomacy is measured not by the elegance of our statements, but by the durability of the frameworks we leave behind. ${country} stands ready to work across regional lines to produce a resolution worthy of this council.\n\nThank you, Chair.`
       };
-
       return templates[time] || templates[60];
     }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (isLocked()) {
+        syncQuotaUI();
+        return;
+      }
+
       const committee = document.getElementById('committee').value;
       const country = document.getElementById('country').value.trim();
       const time = document.getElementById('time').value;
@@ -839,6 +507,38 @@ Thank you, Chair.</div>
       paperTitle.textContent = country;
       output.textContent = generatePreview({ committee, country, time, agenda, tone });
       updateStats();
+
+      localStorage.setItem(USED_KEY, 'true');
+      syncQuotaUI();
+    });
+
+    cheatBtn.addEventListener('click', () => {
+      const code = cheatInput.value.trim().toUpperCase();
+      const usedCodes = JSON.parse(localStorage.getItem(CHEAT_USED_KEY) || '[]');
+
+      if (!code) {
+        cheatMsg.textContent = 'Enter a code first.';
+        cheatMsg.className = 'cheat-msg err';
+        return;
+      }
+      if (!ONE_TIME_CHEAT_CODES.includes(code)) {
+        cheatMsg.textContent = 'Invalid code.';
+        cheatMsg.className = 'cheat-msg err';
+        return;
+      }
+      if (usedCodes.includes(code)) {
+        cheatMsg.textContent = 'That 1-time code was already redeemed on this browser.';
+        cheatMsg.className = 'cheat-msg err';
+        return;
+      }
+
+      usedCodes.push(code);
+      localStorage.setItem(CHEAT_USED_KEY, JSON.stringify(usedCodes));
+      localStorage.removeItem(USED_KEY);
+      cheatInput.value = '';
+      cheatMsg.textContent = '1-time preview restored. Generate once, then it locks again.';
+      cheatMsg.className = 'cheat-msg';
+      syncQuotaUI();
     });
 
     output.addEventListener('input', updateStats);
@@ -867,6 +567,7 @@ Thank you, Chair.</div>
       URL.revokeObjectURL(url);
     });
 
+    syncQuotaUI();
     updateStats();
   </script>
 
