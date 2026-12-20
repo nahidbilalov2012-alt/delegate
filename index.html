@@ -114,11 +114,6 @@
       font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
       padding: 2px 8px; border-radius: 2px; background: var(--subtle); border: 1px solid var(--border);
     }
-    .cheat-box {
-      display: flex; gap: 8px; margin-top: 6px;
-    }
-    .cheat-msg { font-size: 0.82rem; margin-top: 4px; color: var(--accent); }
-    .cheat-msg.err { color: #991B1B; }
 
     .paper-sheet {
       background-color: var(--paper); border: 1px solid var(--border);
@@ -292,12 +287,7 @@
 
           <div id="unlockPanel" style="display:none; padding-top:8px;">
             <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%; margin-bottom:8px;">Unlock Full War Room — $6</a>
-            <label for="cheatInput">One-Time Cheat / Preview Code</label>
-            <div class="cheat-box">
-              <input type="text" id="cheatInput" placeholder="Enter 1-time code..." autocomplete="off" />
-              <button type="button" class="btn-secondary" id="cheatBtn">Redeem</button>
-            </div>
-            <div class="cheat-msg" id="cheatMsg"></div>
+            <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="width:100%;">Already Bought? Enter Key in War Room</a>
           </div>
         </form>
       </div>
@@ -430,18 +420,12 @@ Thank you, Chair.</div>
 
   <script>
     const USED_KEY = 'delegateai_free_preview_used_v1';
-    const CHEAT_USED_KEY = 'delegateai_cheat_used_v1';
-    // Change this code if you want your own secret 1-time override code
-    const ONE_TIME_CHEAT_CODES = ['DELEGATE1', 'WARROOM1'];
 
     const form = document.getElementById('speechForm');
     const generateBtn = document.getElementById('generateBtn');
     const quotaText = document.getElementById('quotaText');
     const quotaBadge = document.getElementById('quotaBadge');
     const unlockPanel = document.getElementById('unlockPanel');
-    const cheatInput = document.getElementById('cheatInput');
-    const cheatBtn = document.getElementById('cheatBtn');
-    const cheatMsg = document.getElementById('cheatMsg');
 
     const output = document.getElementById('speechOutput');
     const paperMeta = document.getElementById('paperMeta');
@@ -509,35 +493,6 @@ Thank you, Chair.</div>
       updateStats();
 
       localStorage.setItem(USED_KEY, 'true');
-      syncQuotaUI();
-    });
-
-    cheatBtn.addEventListener('click', () => {
-      const code = cheatInput.value.trim().toUpperCase();
-      const usedCodes = JSON.parse(localStorage.getItem(CHEAT_USED_KEY) || '[]');
-
-      if (!code) {
-        cheatMsg.textContent = 'Enter a code first.';
-        cheatMsg.className = 'cheat-msg err';
-        return;
-      }
-      if (!ONE_TIME_CHEAT_CODES.includes(code)) {
-        cheatMsg.textContent = 'Invalid code.';
-        cheatMsg.className = 'cheat-msg err';
-        return;
-      }
-      if (usedCodes.includes(code)) {
-        cheatMsg.textContent = 'That 1-time code was already redeemed on this browser.';
-        cheatMsg.className = 'cheat-msg err';
-        return;
-      }
-
-      usedCodes.push(code);
-      localStorage.setItem(CHEAT_USED_KEY, JSON.stringify(usedCodes));
-      localStorage.removeItem(USED_KEY);
-      cheatInput.value = '';
-      cheatMsg.textContent = '1-time preview restored. Generate once, then it locks again.';
-      cheatMsg.className = 'cheat-msg';
       syncQuotaUI();
     });
 
