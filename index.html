@@ -17,7 +17,6 @@
       --accent: #005B8F;
       --accent-hover: #004670;
       --subtle: #F1F0EB;
-      --coffee: #6B4F35;
     }
 
     * {
@@ -167,7 +166,7 @@
       margin-bottom: 24px;
     }
 
-    .btn-primary, .btn-secondary, .btn-coffee {
+    .btn-primary, .btn-secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -200,16 +199,6 @@
     .btn-secondary:hover {
       background-color: var(--subtle);
       border-color: var(--ink);
-    }
-
-    .btn-coffee {
-      background-color: var(--coffee);
-      color: #FFFFFF;
-      border: 1px solid var(--coffee);
-    }
-
-    .btn-coffee:hover {
-      opacity: 0.9;
     }
 
     /* Form Controls */
@@ -400,7 +389,7 @@
       color: var(--muted);
     }
 
-    /* Pricing Section ($6 One-Time) */
+    /* Pricing Section ($6) */
     .pricing-wrap {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -467,7 +456,7 @@
       font-weight: 600;
     }
 
-    /* Reviews / Comments */
+    /* Reviews */
     .reviews-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -506,32 +495,6 @@
       display: block;
       color: var(--ink);
       font-weight: 600;
-    }
-
-    /* Support / Buy Me a Coffee */
-    .coffee-box {
-      background-color: var(--subtle);
-      border: 1px solid var(--border);
-      padding: 32px 36px;
-      border-radius: 3px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .coffee-box h3 {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.4rem;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-
-    .coffee-box p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      max-width: 560px;
     }
 
     /* FAQ */
@@ -591,6 +554,11 @@
       gap: 12px;
     }
 
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
     footer a {
       color: var(--ink);
       border-bottom: 1px solid var(--border);
@@ -615,8 +583,7 @@
         <a href="#pricing">Pricing</a>
         <a href="#reviews">Delegates</a>
         <a href="#faq">FAQ</a>
-        <!-- UPDATE #1: Replace href with your main app / checkout URL -->
-        <a href="https://YOUR_APP_URL" class="nav-cta">Get Access — $6</a>
+        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="nav-cta">Get Access — $6</a>
       </nav>
     </div>
   </header>
@@ -631,9 +598,8 @@
         <p class="hero-sub">Structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and exact speaking time—without sounding generic.</p>
 
         <div class="hero-cta-row">
-          <!-- UPDATE #1: Link straight to your $6 checkout or main app -->
-          <a href="#pricing" class="btn-primary">Unlock Full Access ($6)</a>
-          <a href="#committees" class="btn-secondary">Supported Committees</a>
+          <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary">Buy Access ($6)</a>
+          <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open Live App</a>
         </div>
 
         <form id="speechForm" class="form-panel">
@@ -750,13 +716,13 @@ Thank you, Chair.</div>
           <div class="eyebrow">Simple Pricing</div>
           <h2 style="font-family:'Source Serif 4',Georgia,serif;font-size:2rem;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;">One conference fee. No monthly traps.</h2>
           <p style="color:var(--muted);font-size:0.96rem;margin-bottom:16px;">Most MUN prep tools lock delegates into expensive subscriptions you forget to cancel after the conference weekend. Delegate AI is a flat $6 one-time purchase.</p>
-          <p style="color:var(--muted);font-size:0.88rem;">Instant access to the full Delegate AI generator app right after payment.</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Instant access to the full Delegate AI generator app right after payment on Gumroad.</p>
         </div>
 
         <div class="price-card">
           <div class="price-label">Full Access Pass</div>
           <div class="price-amount">$6</div>
-          <div class="price-note">One-time payment · Instant redirect to the generator</div>
+          <div class="price-note">One-time payment via Gumroad · Instant access</div>
 
           <ul class="check-list">
             <li>Full access to all 12+ UN &amp; crisis committees</li>
@@ -766,8 +732,7 @@ Thank you, Chair.</div>
             <li>One-click copy and <code>.txt</code> download</li>
           </ul>
 
-          <!-- UPDATE #1: Replace href with your real $6 checkout or main app link -->
-          <a href="https://YOUR_APP_URL" class="btn-primary" style="width:100%;">Buy &amp; Open Delegate AI — $6</a>
+          <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%;">Buy &amp; Open Delegate AI — $6</a>
         </div>
       </div>
     </section>
@@ -805,18 +770,6 @@ Thank you, Chair.</div>
       </div>
     </section>
 
-    <!-- Buy Me a Coffee -->
-    <section id="support" class="block">
-      <div class="coffee-box">
-        <div>
-          <h3>Support the project</h3>
-          <p>Delegate AI is built independently in Baku by an active MUN delegate. If the tool helped you prep for a conference and you want to support future updates, you can buy me a coffee.</p>
-        </div>
-        <!-- UPDATE #2: Replace href with your real Buy Me a Coffee link -->
-        <a href="https://buymeacoffee.com/YOUR_HANDLE" target="_blank" rel="noopener noreferrer" class="btn-coffee">Buy Me a Coffee</a>
-      </div>
-    </section>
-
     <!-- FAQ -->
     <section id="faq" class="block" style="border-bottom:none;">
       <div class="section-head">
@@ -827,7 +780,7 @@ Thank you, Chair.</div>
       <div class="faq-list">
         <details>
           <summary>How do I get the full tool after paying $6?</summary>
-          <p>Once your payment completes, you get direct access to the main Delegate AI app where you can generate, edit, copy, and download speeches across all supported committees.</p>
+          <p>Once your payment completes on Gumroad, you get direct access to the main Delegate AI Live MUN War Room app where you can generate, edit, copy, and download speeches across all supported committees.</p>
         </details>
         <details>
           <summary>Is this a monthly subscription?</summary>
@@ -844,8 +797,11 @@ Thank you, Chair.</div>
 
   <footer class="container">
     <div>Built in Baku by an active MUN delegate.</div>
-    <!-- UPDATE #3: Replace href with your actual Instagram handle -->
-    <div><a href="https://instagram.com/YOUR_HANDLE" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+    <div class="footer-links">
+      <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer">Live App</a>
+      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer">Gumroad ($6)</a>
+      <a href="https://www.instagram.com/delegateai.mun?knvt=MXNuaWhnZWowcjV4OA==" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
   </footer>
 
   <script>
@@ -924,3 +880,4 @@ Thank you, Chair.</div>
 
 </body>
 </html>
+
