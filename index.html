@@ -1,367 +1,479 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DelegateAI — AI War Room for Model UN Delegates</title>
-  <meta name="description" content="Generate timed committee speeches, dissect study guides, counter POIs, and export print-ready .docx resolutions in seconds." />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#050811',
-            card: '#0B1120',
-            gold: '#F59E0B',
-          }
-        }
+  <title>Delegate AI — Diplomatic Speech Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --paper: #FFFFFF;
+      --ink: #1A1A1A;
+      --muted: #5C5C57;
+      --border: #E2E2DC;
+      --accent: #005B8F;
+      --accent-hover: #004670;
+      --subtle-bg: #F1F0EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 28px 18px 56px;
       }
     }
-  </script>
-  <style>
-    body {
-      background-color: #050811;
-      color: #F8FAFC;
-      overflow-x: hidden;
+
+    /* Left Column: Intro & Controls */
+    .intro h1 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
     }
-    .grid-bg {
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 48px 48px;
+
+    .intro p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 28px;
     }
-    .glass {
-      background: rgba(13, 19, 36, 0.68);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
     }
-    .glass-gold {
-      background: linear-gradient(145deg, rgba(24, 34, 60, 0.85), rgba(11, 17, 32, 0.92));
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 0 50px rgba(245, 158, 11, 0.12);
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .glow-orb {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(110px);
-      pointer-events: none;
-      z-index: 0;
+
+    label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background-color: var(--paper);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 3px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      margin-top: 4px;
+      width: 100%;
+      background-color: var(--ink);
+      color: #FFFFFF;
+      border: 1px solid var(--ink);
+      padding: 12px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Right Column: Paper Preview Sheet */
+    .paper-sheet {
+      background-color: var(--paper);
+      border: 1px solid var(--border);
+      padding: 40px 44px;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .paper-sheet {
+        padding: 24px 20px;
+      }
+    }
+
+    .paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .paper-meta {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .paper-title {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .paper-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--subtle-bg);
+      border-color: var(--ink);
+    }
+
+    .speech-body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.12rem;
+      line-height: 1.78;
+      color: var(--ink);
+      min-height: 290px;
+      outline: none;
+      white-space: pre-wrap;
+    }
+
+    .speech-body:focus {
+      background-color: #FCFBF9;
+    }
+
+    .paper-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    footer a:hover {
+      border-color: var(--ink);
     }
   </style>
 </head>
-<body class="grid-bg antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body>
 
-  <!-- Ambient Glows -->
-  <div class="glow-orb w-96 h-96 bg-amber-500/20 -top-24 left-1/4"></div>
-  <div class="glow-orb w-96 h-96 bg-sky-500/15 top-40 right-10"></div>
-
-  <!-- Floating Navbar -->
-  <header class="sticky top-4 z-50 px-4">
-    <nav class="max-w-5xl mx-auto glass rounded-2xl px-5 py-3 flex items-center justify-between shadow-2xl">
-      <a href="#" class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-white">
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]"></span>
-        DelegateAI
-      </a>
-      <div class="hidden md:flex items-center gap-7 text-sm text-slate-300 font-medium">
-        <a href="#features" class="hover:text-white transition">Features</a>
-        <a href="#preview" class="hover:text-white transition">Live Demo</a>
-        <a href="#pricing" class="hover:text-white transition">72h Pass</a>
-        <a href="#faq" class="hover:text-white transition">FAQ</a>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <a href="#" class="brand-name">Delegate AI</a>
+        <span class="brand-tag">Speech Desk</span>
       </div>
-      <div class="flex items-center gap-2.5">
-        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
-           class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20">
-          Launch War Room →
-        </a>
-      </div>
-    </nav>
+      <div class="header-meta">Structured drafting for Model UN</div>
+    </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-20 text-center">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-xs font-mono text-amber-300 mb-6">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      BUILT FOR MUN DELEGATES • INSTANT WAR ROOM
-    </div>
+  <main>
+    <!-- Left Panel: Controls -->
+    <section class="intro">
+      <h1>Draft speeches built for committee.</h1>
+      <p>Prepare structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and speaking time.</p>
 
-    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] bg-gradient-to-b from-white via-white to-slate-400 bg-clip-text text-transparent max-w-3xl mx-auto">
-      Dominate Committee Before Unmod Even Starts.
-    </h1>
-
-    <p class="mt-5 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-      Turn your background guide into timed floor speeches, bloc &amp; POI counter-strategies, and print-ready <span class="text-slate-200 font-mono text-sm">.docx</span> draft resolutions in seconds.
-    </p>
-
-    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-      <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
-         class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm sm:text-base transition shadow-xl shadow-amber-500/25">
-        ✨ Try 1 Free Speech Now
-      </a>
-      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener"
-         class="w-full sm:w-auto px-7 py-3.5 rounded-xl glass hover:border-amber-400/50 text-white font-semibold text-sm sm:text-base transition">
-        Get 72-Hour Pass — $6
-      </a>
-    </div>
-
-    <p class="mt-4 text-xs text-slate-500 font-mono">
-      No subscription • Instant Gumroad license key • Works on phone &amp; laptop
-    </p>
-  </section>
-
-  <!-- Interactive Window Preview -->
-  <section id="preview" class="relative z-10 max-w-5xl mx-auto px-4 pb-24">
-    <div class="glass rounded-3xl p-4 sm:p-6 shadow-2xl border border-white/10">
-      <!-- Window Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-          <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
-          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-          <span class="ml-2 text-xs font-mono text-slate-400">delegate-ai.streamlit.app — War Room Preview</span>
+      <form id="speechForm" class="form-panel">
+        <div class="field">
+          <label for="committee">Committee</label>
+          <select id="committee">
+            <option value="ECOSOC">ECOSOC — Economic & Social Council</option>
+            <option value="GA1">GA1 — DISEC</option>
+            <option value="GA3">GA3 — SOCHUM</option>
+            <option value="UNSC">UNSC — Security Council</option>
+            <option value="WHO">WHO — World Health Organization</option>
+            <option value="HRC">HRC — Human Rights Council</option>
+          </select>
         </div>
-        <div class="flex gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-white/5">
-          <button onclick="switchDemo('speech')" id="btn-speech"
-                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">
-            45s Floor Speech
-          </button>
-          <button onclick="switchDemo('poi')" id="btn-poi"
-                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
-            POI Defense
-          </button>
-          <button onclick="switchDemo('res')" id="btn-res"
-                  class="demo-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
-            .docx Resolution
-          </button>
-        </div>
-      </div>
 
-      <!-- Demo Body -->
-      <div class="grid md:grid-cols-12 gap-5 items-stretch">
-        <div class="md:col-span-4 bg-slate-950/70 rounded-2xl p-4 border border-white/5 flex flex-col justify-between">
-          <div class="space-y-3 text-left">
-            <div>
-              <span class="text-[11px] font-mono uppercase text-slate-500">Committee</span>
-              <div class="mt-1 px-3 py-2 rounded-lg bg-slate-900 text-sm text-slate-200 border border-white/5">UNSC • Emergency Session</div>
-            </div>
-            <div>
-              <span class="text-[11px] font-mono uppercase text-slate-500">Delegation</span>
-              <div class="mt-1 px-3 py-2 rounded-lg bg-slate-900 text-sm text-slate-200 border border-white/5">Republic of Azerbaijan</div>
-            </div>
-            <div>
-              <span class="text-[11px] font-mono uppercase text-slate-500">Study Guide Sync</span>
-              <div class="mt-1 px-3 py-2 rounded-lg bg-emerald-500/10 text-xs font-mono text-emerald-300 border border-emerald-500/20">✓ Background_Guide_2026.pdf</div>
-            </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="country">Country</label>
+            <input type="text" id="country" value="Republic of Azerbaijan" placeholder="e.g. Germany" required />
           </div>
-          <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
-             class="mt-5 block text-center py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
-            Test With Your Own Topic →
-          </a>
-        </div>
-
-        <div class="md:col-span-8 bg-slate-950/90 rounded-2xl p-5 border border-amber-500/20 text-left flex flex-col justify-between">
-          <div id="demo-content" class="text-sm sm:text-base text-slate-200 leading-relaxed space-y-3"></div>
-          <div class="mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-slate-500">
-            <span id="demo-meta">~95 words • Paced for 45s gavel limit</span>
-            <span class="text-amber-400">Ready for floor delivery</span>
+          <div class="field">
+            <label for="time">Speaking Time</label>
+            <select id="time">
+              <option value="45">45 seconds (~95 words)</option>
+              <option value="60" selected>60 seconds (~130 words)</option>
+              <option value="90">90 seconds (~195 words)</option>
+            </select>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Bento Grid Features -->
-  <section id="features" class="relative z-10 max-w-5xl mx-auto px-4 pb-24">
-    <div class="text-center mb-12">
-      <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Everything You Need in Committee</span>
-      <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">Built for Fast Unmods &amp; Sharp Speeches</h2>
-    </div>
+        <div class="field">
+          <label for="agenda">Agenda Topic</label>
+          <textarea id="agenda" required>Financing sustainable digital infrastructure in developing economies</textarea>
+        </div>
 
-    <div class="grid md:grid-cols-3 gap-4">
-      <div class="glass rounded-2xl p-6 md:col-span-2">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-lg mb-4">📚</div>
-        <h3 class="text-lg font-bold text-white">Background Guide PDF Sync</h3>
-        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-          Upload your chair’s study guide PDF once. Every speech, bloc pitch, and operative clause automatically pulls real committee mandates, stats, and terminology—no generic fluff.
-        </p>
-      </div>
+        <div class="field">
+          <label for="tone">Stance / Focus (optional)</label>
+          <input type="text" id="tone" value="Cross-border connectivity, blended finance, local capacity" placeholder="Key policy angles..." />
+        </div>
 
-      <div class="glass rounded-2xl p-6">
-        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-lg mb-4">⏱️</div>
-        <h3 class="text-lg font-bold text-white">Exact Time Pacing</h3>
-        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-          Pick 30s, 45s, 60s, or 90s. Speeches are calibrated to natural speaking speed so you never get cut off by the gavel mid-sentence.
-        </p>
-      </div>
+        <button type="submit" class="btn-primary">Generate Draft</button>
+      </form>
+    </section>
 
-      <div class="glass rounded-2xl p-6">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg mb-4">🛡️</div>
-        <h3 class="text-lg font-bold text-white">POI &amp; Bloc Counter-Matrix</h3>
-        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-          Anticipate attacks on funding, sovereignty, or mandate scope before rival blocs raise their placards.
-        </p>
-      </div>
-
-      <div class="glass rounded-2xl p-6 md:col-span-2">
-        <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-lg mb-4">📜</div>
-        <h3 class="text-lg font-bold text-white">1-Click Print-Ready .docx Resolution Export</h3>
-        <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-          Stop wasting unmoderated caucus formatting Word margins. Export a clean <span class="font-mono text-slate-200">.docx</span> draft resolution with italicized preambulatory clauses and underlined operative verbs ready for chairs.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing Section -->
-  <section id="pricing" class="relative z-10 max-w-4xl mx-auto px-4 pb-24">
-    <div class="text-center mb-12">
-      <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Simple Conference Pricing</span>
-      <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">One Weekend Conference. One $6 Pass.</h2>
-    </div>
-
-    <div class="grid md:grid-cols-2 gap-6 items-stretch">
-      <!-- Free Tier -->
-      <div class="glass rounded-3xl p-7 flex flex-col justify-between">
+    <!-- Right Panel: Editable Paper Sheet -->
+    <section class="paper-sheet" aria-label="Speech draft">
+      <div class="paper-header">
         <div>
-          <span class="text-xs font-mono uppercase text-slate-400">Free Preview</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-4xl font-extrabold text-white">$0</span>
-            <span class="text-sm text-slate-400">/ instant test</span>
-          </div>
-          <p class="mt-3 text-sm text-slate-400">Test DelegateAI on your committee and country before buying.</p>
-          <ul class="mt-6 space-y-3 text-sm text-slate-300">
-            <li class="flex items-center gap-2.5"><span class="text-amber-400">✓</span> 1 timed committee floor speech</li>
-            <li class="flex items-center gap-2.5"><span class="text-amber-400">✓</span> Custom committee, country &amp; topic</li>
-            <li class="flex items-center gap-2.5 text-slate-500"><span>✕</span> Study guide PDF upload</li>
-            <li class="flex items-center gap-2.5 text-slate-500"><span>✕</span> Formatted .docx resolution export</li>
-          </ul>
+          <div class="paper-meta" id="paperMeta">ECOSOC · 60-Second Opening Statement</div>
+          <h2 class="paper-title" id="paperTitle">Republic of Azerbaijan</h2>
         </div>
-        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener"
-           class="mt-8 block text-center py-3 rounded-xl glass hover:border-white/25 font-semibold text-sm text-white transition">
-          Try Free Speech →
-        </a>
-      </div>
-
-      <!-- $6 Pass -->
-      <div class="glass-gold rounded-3xl p-7 flex flex-col justify-between relative">
-        <div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono uppercase text-amber-300">72-Hour Conference Pass</span>
-            <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">MOST POPULAR</span>
-          </div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-4xl font-extrabold text-white">$6</span>
-            <span class="text-sm text-slate-300">/ one-time pass</span>
-          </div>
-          <p class="mt-3 text-sm text-slate-300">Full War Room access across an entire 3-day MUN conference.</p>
-          <ul class="mt-6 space-y-3 text-sm text-slate-100">
-            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Unlimited timed speeches (30s–120s)</li>
-            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Background / Study Guide PDF sync</li>
-            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Bloc strategy &amp; POI counter-responses</li>
-            <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Unlimited 1-click .docx resolution downloads</li>
-          </ul>
+        <div class="paper-actions">
+          <button type="button" class="btn-ghost" id="copyBtn">Copy</button>
+          <button type="button" class="btn-ghost" id="downloadBtn">Download .txt</button>
         </div>
-        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener"
-           class="mt-8 block text-center py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 font-bold text-sm text-slate-950 transition shadow-lg shadow-amber-500/25">
-          Unlock 72-Hour Pass ($6) →
-        </a>
       </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section id="faq" class="relative z-10 max-w-3xl mx-auto px-4 pb-24">
-    <h2 class="text-2xl sm:text-3xl font-extrabold text-center mb-8">Frequently Asked Questions</h2>
-    <div class="space-y-3">
-      <details class="glass rounded-2xl p-5 group">
-        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
-          How do I unlock the War Room after paying $6?
-          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
-        </summary>
-        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
-          Right after checkout on Gumroad, you receive an instant license key on screen and in your email receipt. Paste that key into the War Room unlock box on DelegateAI to unlock all tools immediately.
-        </p>
-      </details>
+      <div id="speechOutput" class="speech-body" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
 
-      <details class="glass rounded-2xl p-5 group">
-        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
-          Is this a recurring monthly subscription?
-          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
-        </summary>
-        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
-          No. It’s a single $6 one-time payment built around a 3-day conference weekend—no auto-renewals or hidden charges.
-        </p>
-      </details>
+Today, reliable digital infrastructure is no longer a secondary development goal; it is the backbone of trade, education, and public resilience. Yet nearly one-third of the global population remains offline, concentrated in regions least able to absorb high capital costs alone.
 
-      <details class="glass rounded-2xl p-5 group">
-        <summary class="font-semibold text-white cursor-pointer list-none flex justify-between items-center">
-          Can I use it on both my phone and laptop during committee?
-          <span class="text-amber-400 group-open:rotate-45 transition">+</span>
-        </summary>
-        <p class="mt-3 text-sm text-slate-400 leading-relaxed">
-          Yes. Each Gumroad license key works across up to 3 devices, so you can prep on your laptop in unmod and pull up speeches or POIs on your phone at the podium.
-        </p>
-      </details>
-    </div>
-  </section>
+The delegation of the Republic of Azerbaijan believes this gap requires practical financing rather than isolated pledges. Through regional connectivity initiatives and public-private frameworks, my country has seen how cross-border partnerships lower deployment costs while strengthening local technical capacity.
 
-  <!-- Footer -->
-  <footer class="border-t border-white/10 py-8 px-4 text-center text-xs text-slate-500">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <span>© 2026 DelegateAI • Built for Model UN Delegates</span>
-      <div class="flex gap-5">
-        <a href="https://delegate-ai.streamlit.app" target="_blank" rel="noopener" class="hover:text-slate-300">War Room App</a>
-        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener" class="hover:text-slate-300">Get Pass</a>
-        <a href="https://instagram.com/delegateai.mun" target="_blank" rel="noopener" class="hover:text-slate-300">@delegateai.mun</a>
+In this committee, we propose establishing blended-finance windows tied to measurable rural broadband benchmarks and open technology transfer. Let us move beyond declarations and draft a framework that turns connectivity into shared economic stability.
+
+Thank you, Chair.</div>
+
+      <div class="paper-footer">
+        <span>Click anywhere on the draft to edit directly.</span>
+        <div class="stats">
+          <span id="wordCount">126 words</span>
+          <span id="estTime">~58s delivery</span>
+        </div>
       </div>
-    </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Built in Baku by an active MUN delegate tired of generic prep templates.</div>
+    <div><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   </footer>
 
   <script>
-    const demos = {
-      speech: {
-        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Floor Speech • 45 Seconds</p>
-               <p>"Honorable Chair, fellow delegates — the Republic of Azerbaijan takes the floor at a decisive moment for cross-border digital infrastructure. While connectivity has accelerated trade, fragmented regulatory frameworks leave developing economies exposed to supply disruptions and uneven standards.</p>
-               <p>Azerbaijan urges this committee to adopt interoperable transit protocols, phased technical capacity-building, and transparent reporting mechanisms that respect national sovereignty while delivering measurable regional resilience. Thank you."</p>`,
-        meta: "~86 words • Calibrated for a 45s speakers' list slot"
-      },
-      poi: {
-        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Anticipated POI &amp; Podium Rebuttal</p>
-               <p><strong class="text-white">Rival Bloc POI:</strong> "How does the sponsor expect developing states to fund these compliance audits without diverting domestic budgets?"</p>
-               <p><strong class="text-emerald-400">Your Rebuttal:</strong> "Operative Clause 2 explicitly pairs phased implementation timelines with voluntary multilateral technical grants—ensuring zero mandatory fiscal burden on developing delegations."</p>`,
-        meta: "3 likely POIs generated from Study Guide Section 3"
-      },
-      res: {
-        html: `<p class="text-amber-300 font-mono text-xs uppercase">// Formatted .docx Output Preview</p>
-               <p class="italic text-slate-300">The Economic and Financial Committee,</p>
-               <p class="italic text-slate-300">Deeply concerned by cross-border disruptions, resource gaps, and slow institutional response,</p>
-               <p><span class="underline text-white font-semibold">1. Calls upon</span> Member States to establish transparent coordination mechanisms and share technical best practices;</p>
-               <p><span class="underline text-white font-semibold">2. Urges</span> international institutions to support voluntary capacity-building initiatives.</p>`,
-        meta: "Exported as azerbaijan_draft_resolution.docx"
-      }
-    };
+    const form = document.getElementById('speechForm');
+    const output = document.getElementById('speechOutput');
+    const paperMeta = document.getElementById('paperMeta');
+    const paperTitle = document.getElementById('paperTitle');
+    const wordCountEl = document.getElementById('wordCount');
+    const estTimeEl = document.getElementById('estTime');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
 
-    function switchDemo(key) {
-      document.getElementById('demo-content').innerHTML = demos[key].html;
-      document.getElementById('demo-meta').textContent = demos[key].meta;
-      document.querySelectorAll('.demo-tab').forEach(btn => {
-        btn.classList.remove('bg-amber-500', 'text-slate-950');
-        btn.classList.add('text-slate-400');
-      });
-      const active = document.getElementById('btn-' + key);
-      active.classList.add('bg-amber-500', 'text-slate-950');
-      active.classList.remove('text-slate-400');
+    function updateStats() {
+      const text = output.innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const seconds = Math.round(words / 2.18); // ~130 WPM MUN pace
+      wordCountEl.textContent = `${words} words`;
+      estTimeEl.textContent = `~${seconds}s delivery`;
     }
 
-    switchDemo('speech');
+    function generateSpeech({ committee, country, time, agenda, tone }) {
+      const focus = tone.trim() || 'multilateral cooperation, measurable accountability, and regional capacity-building';
+      const salutation = 'Honorable Chair, distinguished delegates,';
+
+      const openings = {
+        45: `${salutation}\n\nAddressing ${agenda.toLowerCase()} requires immediate, coordinated action rather than repetitive debate. The delegation of ${country} emphasizes that progress depends on ${focus.toLowerCase()}.\n\nIn ${committee}, we must prioritize practical mechanisms with clear timelines, transparent funding, and equal participation for developing states. ${country} stands ready to collaborate with all blocs to deliver a realistic resolution.\n\nThank you, Chair.`,
+        60: `${salutation}\n\nThe question of ${agenda.toLowerCase()} stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to respond.\n\nThe delegation of ${country} believes effective policy in ${committee} must rest on ${focus.toLowerCase()}. Rather than repeating broad commitments, our bloc should design implementable clauses backed by realistic financing and verifiable benchmarks.\n\nWe look forward to constructive lobbying and invite every delegation to join us in turning consensus into action.\n\nThank you, Chair.`,
+        90: `${salutation}\n\nAcross every region represented in this room, the realities surrounding ${agenda.toLowerCase()} test whether multilateralism can still deliver tangible results. Too often, past resolutions have articulated sound principles while leaving the hardest operational questions unanswered.\n\nThe delegation of ${country} enters ${committee} with a clear conviction: lasting solutions require ${focus.toLowerCase()}. This means aligning national priorities with international standards, ensuring equitable access to technical expertise, and protecting vulnerable populations from unintended economic shocks.\n\nSpecifically, our delegation proposes three pillars for today's working papers: first, transparent reporting mechanisms; second, targeted public-private partnerships that lower barriers to entry; and third, regional coordination hubs that translate policy into local implementation.\n\nDiplomacy is measured not by the elegance of our statements, but by the durability of the frameworks we leave behind. ${country} stands ready to work across regional lines to produce a resolution worthy of this council.\n\nThank you, Chair.`
+      };
+
+      return openings[time] || openings[60];
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const committee = document.getElementById('committee').value;
+      const country = document.getElementById('country').value.trim();
+      const time = document.getElementById('time').value;
+      const agenda = document.getElementById('agenda').value.trim();
+      const tone = document.getElementById('tone').value;
+
+      paperMeta.textContent = `${committee} · ${time}-Second Opening Statement`;
+      paperTitle.textContent = country;
+      output.textContent = generateSpeech({ committee, country, time, agenda, tone });
+      updateStats();
+    });
+
+    output.addEventListener('input', updateStats);
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.innerText.trim());
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => (copyBtn.textContent = original), 1400);
+      } catch {
+        alert('Select the draft text and press Ctrl+C / Cmd+C to copy.');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const country = paperTitle.textContent.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const blob = new Blob([output.innerText.trim()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${country}_speech.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Initialize word count on load
+    updateStats();
   </script>
+
 </body>
 </html>
