@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delegate AI — MUN Speech Desk</title>
+  <title>Delegate AI — Model UN Speech & Resolution Generator</title>
+  <meta name="description" content="Generate timed Model UN speeches, CWMUN & THIMUN .docx resolutions, and POI strategies in seconds with Delegate AI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
@@ -182,17 +183,7 @@
 
           <div>
             <label for="committee">Committee</label>
-            <select id="committee">
-              <option value="ECOSOC">ECOSOC</option>
-              <option value="UNSC">UNSC</option>
-              <option value="GA1 (DISEC)">GA1 (DISEC)</option>
-              <option value="GA2 (ECOFIN)">GA2 (ECOFIN)</option>
-              <option value="GA3 (SOCHUM)">GA3 (SOCHUM)</option>
-              <option value="HRC">HRC</option>
-              <option value="WHO">WHO</option>
-              <option value="UNHCR">UNHCR</option>
-              <option value="UNEP">UNEP</option>
-            </select>
+            <input id="committee" type="text" placeholder="Type committee name and press Enter" required />
           </div>
 
           <div class="row">
@@ -344,7 +335,7 @@ Thank you, Chair.</div>
       e.preventDefault();
       if (used()) return syncUI();
 
-      const committee = document.getElementById('committee').value;
+      const committee = document.getElementById('committee').value.trim() || 'Committee';
       const country = document.getElementById('country').value.trim() || 'Delegation';
       const time = document.getElementById('time').value;
       const agenda = document.getElementById('agenda').value.trim();
