@@ -1,3 +1,262 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delegate AI — MUN Speech Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F0EB;
+      --ink: #1A1A1A;
+      --muted: #5C5C57;
+      --line: #E2E2DC;
+      --accent: #005B8F;
+      --accent-dark: #004269;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(248, 247, 244, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-dark { background: var(--ink); color: #FFF; }
+    .btn-dark:hover:not(:disabled) { background: var(--accent); }
+    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); color: #FFF; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    .hero {
+      padding: 52px 0 64px;
+      display: grid; grid-template-columns: 400px 1fr; gap: 32px; align-items: start;
+    }
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; padding: 32px 0 48px; }
+    }
+
+    .kicker {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+      background: #E8F2F7; padding: 5px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h1 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 500;
+      line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 12px;
+    }
+    .sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 22px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px;
+      box-shadow: 0 10px 30px rgba(26, 26, 26, 0.04);
+    }
+
+    .form { display: flex; flex-direction: column; gap: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label {
+      display: block; font-size: 0.73rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.92rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #FFF; }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .status-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; color: var(--muted); margin-bottom: 2px;
+    }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface-soft); color: var(--ink);
+    }
+
+    .locked-box {
+      display: none; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .locked-box p { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
+    .locked-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .locked-actions { grid-template-columns: 1fr; } }
+
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .sheet-meta {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .sheet-title {
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.45rem; font-weight: 500;
+    }
+    .sheet-actions { display: flex; gap: 8px; }
+    .draft {
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.12rem; line-height: 1.8;
+      min-height: 310px; outline: none; white-space: pre-wrap;
+    }
+    .sheet-foot {
+      margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 0 44px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#" class="brand">Delegate AI</a>
+      <div class="nav-actions">
+        <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Live App</a>
+        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Buy Access — $6</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap hero">
+    <div>
+      <span class="kicker">Model UN Speech Desk</span>
+      <h1>One free preview. Full War Room after.</h1>
+      <p class="sub">Test one timed opening speech here. To unlock unlimited speeches, PDF study guides, and .docx resolutions, buy on Gumroad and paste your license key inside the Live App.</p>
+
+      <div class="card">
+        <form id="form" class="form">
+          <div class="status-row">
+            <span id="quotaLabel">1 free preview remaining</span>
+            <span class="pill" id="quotaPill">Free Trial</span>
+          </div>
+
+          <div>
+            <label for="committee">Committee</label>
+            <select id="committee">
+              <option value="ECOSOC">ECOSOC</option>
+              <option value="UNSC">UNSC</option>
+              <option value="GA1 (DISEC)">GA1 (DISEC)</option>
+              <option value="GA2 (ECOFIN)">GA2 (ECOFIN)</option>
+              <option value="GA3 (SOCHUM)">GA3 (SOCHUM)</option>
+              <option value="HRC">HRC</option>
+              <option value="WHO">WHO</option>
+              <option value="UNHCR">UNHCR</option>
+              <option value="UNEP">UNEP</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="country">Country</label>
+              <input id="country" value="Republic of Azerbaijan" required />
+            </div>
+            <div>
+              <label for="time">Duration</label>
+              <select id="time">
+                <option value="45">45s</option>
+                <option value="60" selected>60s</option>
+                <option value="90">90s</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="agenda">Agenda Topic</label>
+            <textarea id="agenda" required>Financing sustainable digital infrastructure in developing economies</textarea>
+          </div>
+
+          <button type="submit" id="genBtn" class="btn btn-dark">Generate Free Preview</button>
+
+          <div id="lockedBox" class="locked-box">
+            <p>Free preview used. Buy the $6 pass, then open the Live App and paste your Gumroad license key to unlock.</p>
+            <div class="locked-actions">
+              <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Buy Access ($6)</a>
+              <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Open Live App</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-meta" id="meta">ECOSOC · 60-Second Opening</div>
+          <div class="sheet-title" id="title">Republic of Azerbaijan</div>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" id="copyBtn" class="btn btn-ghost">Copy</button>
+          <button type="button" id="dlBtn" class="btn btn-ghost">.txt</button>
+        </div>
+      </div>
+
+      <div id="draft" class="draft" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
+
+The question of financing sustainable digital infrastructure in developing economies stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to adapt and respond.
+
+The delegation of the Republic of Azerbaijan believes effective policy in ECOSOC must rest on multilateral cooperation, realistic financing, and verifiable accountability. Rather than repeating broad commitments, our bloc should design implementable clauses backed by transparent reporting and equitable technology transfer.
+
+By pairing global standards with local capacity-building, we can turn diplomatic consensus into measurable progress outside this chamber. We look forward to constructive lobbying and invite every delegation to join us in crafting a practical resolution.
+
+Thank you, Chair.</div>
+
+      <div class="sheet-foot">
+        <span>Editable preview draft</span>
+        <span id="stats">127 words · ~58s</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <span>Delegate AI — $6 one-time 72-Hour Pass</span>
+    <div class="foot-links">
+      <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer">Open Live App</a>
+      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer">Gumroad</a>
+      <a href="https://www.instagram.com/delegateai.mun?knvt=MXNuaWhnZWowcjV4OA==" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
+  </footer>
+
   <script>
     const KEY = 'delegateai_preview_used_v2';
     const form = document.getElementById('form');
@@ -111,3 +370,5 @@
     updateStats();
     syncUI();
   </script>
+</body>
+</html>
