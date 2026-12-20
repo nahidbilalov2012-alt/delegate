@@ -3,528 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delegate AI — Diplomatic Speech Desk</title>
+  <title>Delegate AI — MUN Speech Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F8F7F4;
-      --paper: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F0EB;
       --ink: #1A1A1A;
       --muted: #5C5C57;
-      --border: #E2E2DC;
+      --line: #E2E2DC;
       --accent: #005B8F;
-      --subtle: #F1F0EB;
+      --accent-dark: #004269;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
+    /* Top bar */
     header {
       position: sticky; top: 0; z-index: 20;
-      background-color: rgba(248, 247, 244, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(248, 247, 244, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
-    .nav-inner {
-      height: 68px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    .nav {
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand-name {
+    .brand {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.38rem; font-weight: 600; letter-spacing: -0.02em;
+      font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em;
     }
-    .brand-tag {
-      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
-    }
-    nav { display: flex; align-items: center; gap: 24px; font-size: 0.88rem; color: var(--muted); }
-    nav a:hover { color: var(--ink); }
-    .nav-cta {
-      background-color: var(--ink); color: #FFFFFF !important;
-      padding: 8px 14px; border-radius: 3px; font-weight: 500;
-    }
-    .nav-cta:hover { background-color: var(--accent); }
-    @media (max-width: 720px) { nav a:not(.nav-cta) { display: none; } }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
 
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-dark { background: var(--ink); color: #FFF; }
+    .btn-dark:hover:not(:disabled) { background: var(--accent); }
+    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); color: #FFF; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    /* Hero */
     .hero {
-      padding: 48px 0 64px;
-      display: grid; grid-template-columns: 390px 1fr; gap: 44px; align-items: start;
-      border-bottom: 1px solid var(--border);
+      padding: 52px 0 64px;
+      display: grid; grid-template-columns: 400px 1fr; gap: 32px; align-items: start;
     }
     @media (max-width: 920px) {
-      .hero { grid-template-columns: 1fr; gap: 32px; padding: 32px 0 48px; }
+      .hero { grid-template-columns: 1fr; padding: 32px 0 48px; }
     }
 
-    .eyebrow {
-      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em;
-      color: var(--accent); font-weight: 600; margin-bottom: 10px;
+    .kicker {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+      background: #E8F2F7; padding: 5px 10px; border-radius: 999px; margin-bottom: 14px;
     }
-    .hero h1 {
+    h1 {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 2.35rem; font-weight: 500; line-height: 1.12;
-      letter-spacing: -0.025em; margin-bottom: 14px;
+      font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 500;
+      line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 12px;
     }
-    .hero-sub { font-size: 0.96rem; color: var(--muted); margin-bottom: 24px; }
-    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 22px; }
 
-    .btn-primary, .btn-secondary {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 11px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
-      border-radius: 3px; cursor: pointer; transition: all 0.15s ease;
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px;
+      box-shadow: 0 10px 30px rgba(26, 26, 26, 0.04);
     }
-    .btn-primary { background-color: var(--ink); color: #FFFFFF; border: 1px solid var(--ink); }
-    .btn-primary:hover:not(:disabled) { background-color: var(--accent); border-color: var(--accent); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary { background-color: transparent; color: var(--ink); border: 1px solid var(--border); }
-    .btn-secondary:hover { background-color: var(--subtle); border-color: var(--ink); }
 
-    .form-panel {
-      display: flex; flex-direction: column; gap: 14px;
-      padding-top: 20px; border-top: 1px solid var(--border);
-    }
-    .field { display: flex; flex-direction: column; gap: 5px; }
+    .form { display: flex; flex-direction: column; gap: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label {
-      font-size: 0.74rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--muted);
+      display: block; font-size: 0.73rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px;
     }
     input, select, textarea {
-      width: 100%; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink);
-      background-color: var(--paper); border: 1px solid var(--border);
-      padding: 9px 11px; border-radius: 3px; outline: none;
+      width: 100%; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.92rem; outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 68px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #FFF; }
+    textarea { min-height: 70px; resize: vertical; }
 
-    .quota-note {
-      font-size: 0.82rem; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    .status-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; color: var(--muted); margin-bottom: 2px;
     }
-    .quota-badge {
-      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 2px 8px; border-radius: 2px; background: var(--subtle); border: 1px solid var(--border);
+    .pill {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface-soft); color: var(--ink);
     }
 
-    .paper-sheet {
-      background-color: var(--paper); border: 1px solid var(--border);
-      padding: 36px 40px; border-radius: 3px;
+    .locked-box {
+      display: none; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line);
     }
-    @media (max-width: 600px) { .paper-sheet { padding: 22px 18px; } }
+    .locked-box p { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
+    .locked-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .locked-actions { grid-template-columns: 1fr; } }
 
-    .paper-header {
+    /* Draft sheet */
+    .sheet-head {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px; flex-wrap: wrap;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; flex-wrap: wrap;
     }
-    .paper-meta {
-      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--accent); font-weight: 600; margin-bottom: 3px;
+    .sheet-meta {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
     }
-    .paper-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.35rem; font-weight: 500; }
-    .paper-actions { display: flex; gap: 8px; }
-    .btn-ghost {
-      background-color: transparent; color: var(--ink); border: 1px solid var(--border);
-      padding: 5px 11px; font-size: 0.78rem; font-weight: 500; border-radius: 3px; cursor: pointer;
+    .sheet-title {
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.45rem; font-weight: 500;
     }
-    .btn-ghost:hover { background-color: var(--subtle); border-color: var(--ink); }
+    .sheet-actions { display: flex; gap: 8px; }
+    .draft {
+      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.12rem; line-height: 1.8;
+      min-height: 310px; outline: none; white-space: pre-wrap;
+    }
+    .sheet-foot {
+      margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
+    }
 
-    .speech-body {
-      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.1rem; line-height: 1.78;
-      color: var(--ink); min-height: 290px; outline: none; white-space: pre-wrap;
-    }
-    .paper-footer {
-      margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.79rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
-    }
-    .stats { display: flex; gap: 16px; }
-
-    section.block { padding: 64px 0; border-bottom: 1px solid var(--border); }
-    .section-head { max-width: 640px; margin-bottom: 32px; }
-    .section-head h2 {
-      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.85rem;
-      font-weight: 500; letter-spacing: -0.02em; margin-bottom: 8px;
-    }
-    .section-head p { font-size: 0.95rem; color: var(--muted); }
-
-    .committee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-    .committee-item { background-color: var(--paper); border: 1px solid var(--border); padding: 14px 16px; border-radius: 3px; }
-    .committee-item strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
-    .committee-item span { font-size: 0.8rem; color: var(--muted); }
-
-    .pricing-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-    @media (max-width: 820px) { .pricing-wrap { grid-template-columns: 1fr; gap: 24px; } }
-    .price-card { background-color: var(--paper); border: 1px solid var(--ink); padding: 36px; border-radius: 3px; }
-    .price-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
-    .price-amount { font-family: 'Source Serif 4', Georgia, serif; font-size: 3rem; font-weight: 500; line-height: 1; margin-bottom: 6px; }
-    .price-note { font-size: 0.86rem; color: var(--muted); margin-bottom: 22px; }
-    .check-list { list-style: none; margin-bottom: 26px; display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem; }
-    .check-list li { padding-left: 20px; position: relative; }
-    .check-list li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 600; }
-
-    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    @media (max-width: 860px) { .reviews-grid { grid-template-columns: 1fr; } }
-    .review-card {
-      background-color: var(--paper); border: 1px solid var(--border); padding: 24px; border-radius: 3px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-    }
-    .review-card p { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.02rem; line-height: 1.6; }
-    .review-author { font-size: 0.82rem; color: var(--muted); }
-    .review-author strong { display: block; color: var(--ink); font-weight: 600; }
-
-    .faq-list { max-width: 760px; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
-    details { border-bottom: 1px solid var(--border); padding: 18px 0; }
-    summary {
-      font-weight: 500; font-size: 0.98rem; cursor: pointer; list-style: none;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; }
-    details[open] summary::after { content: "−"; }
-    details p { margin-top: 10px; font-size: 0.92rem; color: var(--muted); max-width: 680px; }
-
+    /* Footer */
     footer {
-      padding: 32px 0 48px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; gap: 12px;
+      border-top: 1px solid var(--line); padding: 28px 0 44px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 0.86rem; color: var(--muted);
     }
-    .footer-links { display: flex; gap: 20px; }
-    footer a { color: var(--ink); border-bottom: 1px solid var(--border); }
-    footer a:hover { border-color: var(--ink); }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a:hover { color: var(--ink); }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="container nav-inner">
-      <div class="brand">
-        <a href="#" class="brand-name">Delegate AI</a>
-        <span class="brand-tag">Speech Desk</span>
+    <div class="wrap nav">
+      <a href="#" class="brand">Delegate AI</a>
+      <div class="nav-actions">
+        <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Live App</a>
+        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Buy Access — $6</a>
       </div>
-      <nav>
-        <a href="#committees">Committees</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#reviews">Delegates</a>
-        <a href="#faq">FAQ</a>
-        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="nav-cta">Get Access — $6</a>
-      </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap hero">
+    <div>
+      <span class="kicker">Model UN Speech Desk</span>
+      <h1>One free preview. Full War Room after.</h1>
+      <p class="sub">Test one timed opening speech here. To unlock unlimited speeches, PDF study guides, and .docx resolutions, buy on Gumroad and paste your license key inside the Live App.</p>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Model UN Speech Drafting</div>
-        <h1>Draft speeches built for committee.</h1>
-        <p class="hero-sub">Structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and exact speaking time.</p>
-
-        <div class="hero-cta-row">
-          <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary">Buy Access ($6)</a>
-          <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn-secondary">Open Live App</a>
-        </div>
-
-        <form id="speechForm" class="form-panel">
-          <div class="quota-note">
-            <span id="quotaText">1 free preview remaining</span>
-            <span class="quota-badge" id="quotaBadge">1-Time Pass</span>
+      <div class="card">
+        <form id="form" class="form">
+          <div class="status-row">
+            <span id="quotaLabel">1 free preview remaining</span>
+            <span class="pill" id="quotaPill">Free Trial</span>
           </div>
 
-          <div class="field">
-            <label for="committee">Preview Committee</label>
+          <div>
+            <label for="committee">Committee</label>
             <select id="committee">
-              <option value="ECOSOC">ECOSOC — Economic &amp; Social Council</option>
-              <option value="UNSC">UNSC — Security Council</option>
-              <option value="GA1">GA1 — DISEC (Disarmament)</option>
-              <option value="GA2">GA2 — ECOFIN (Economic &amp; Financial)</option>
-              <option value="GA3">GA3 — SOCHUM (Social &amp; Humanitarian)</option>
-              <option value="GA4">GA4 — SPECPOL</option>
-              <option value="GA6">GA6 — Legal Committee</option>
-              <option value="HRC">HRC — Human Rights Council</option>
-              <option value="WHO">WHO — World Health Organization</option>
-              <option value="UNHCR">UNHCR — Refugee Agency</option>
-              <option value="UNEP">UNEP — Environment Programme</option>
-              <option value="UNODC">UNODC — Drugs &amp; Crime</option>
-              <option value="UNESCO">UNESCO — Education &amp; Culture</option>
-              <option value="CRISIS">Historical / Crisis Committee</option>
+              <option value="ECOSOC">ECOSOC</option>
+              <option value="UNSC">UNSC</option>
+              <option value="GA1 (DISEC)">GA1 (DISEC)</option>
+              <option value="GA2 (ECOFIN)">GA2 (ECOFIN)</option>
+              <option value="GA3 (SOCHUM)">GA3 (SOCHUM)</option>
+              <option value="HRC">HRC</option>
+              <option value="WHO">WHO</option>
+              <option value="UNHCR">UNHCR</option>
+              <option value="UNEP">UNEP</option>
             </select>
           </div>
 
-          <div class="row-2">
-            <div class="field">
+          <div class="row">
+            <div>
               <label for="country">Country</label>
-              <input type="text" id="country" value="Republic of Azerbaijan" required />
+              <input id="country" value="Republic of Azerbaijan" required />
             </div>
-            <div class="field">
-              <label for="time">Speaking Time</label>
+            <div>
+              <label for="time">Duration</label>
               <select id="time">
-                <option value="45">45 seconds</option>
-                <option value="60" selected>60 seconds</option>
-                <option value="90">90 seconds</option>
+                <option value="45">45s</option>
+                <option value="60" selected>60s</option>
+                <option value="90">90s</option>
               </select>
             </div>
           </div>
 
-          <div class="field">
+          <div>
             <label for="agenda">Agenda Topic</label>
             <textarea id="agenda" required>Financing sustainable digital infrastructure in developing economies</textarea>
           </div>
 
-          <div class="field">
-            <label for="tone">Policy Focus (optional)</label>
-            <input type="text" id="tone" value="Cross-border connectivity, blended finance, local capacity" />
-          </div>
+          <button type="submit" id="genBtn" class="btn btn-dark">Generate Free Preview</button>
 
-          <button type="submit" class="btn-primary" id="generateBtn">Generate Free Preview (1 Use)</button>
-
-          <div id="unlockPanel" style="display:none; padding-top:8px;">
-            <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%; margin-bottom:8px;">Unlock Full War Room — $6</a>
-            <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="width:100%;">Already Bought? Enter Key in War Room</a>
+          <div id="lockedBox" class="locked-box">
+            <p>Free preview used. Buy the $6 pass, then open the Live App and paste your Gumroad license key to unlock.</p>
+            <div class="locked-actions">
+              <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Buy Access ($6)</a>
+              <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Open Live App</a>
+            </div>
           </div>
         </form>
       </div>
+    </div>
 
-      <div class="paper-sheet" aria-label="Speech preview">
-        <div class="paper-header">
-          <div>
-            <div class="paper-meta" id="paperMeta">ECOSOC · 60-Second Opening Statement</div>
-            <h2 class="paper-title" id="paperTitle">Republic of Azerbaijan</h2>
-          </div>
-          <div class="paper-actions">
-            <button type="button" class="btn-ghost" id="copyBtn">Copy</button>
-            <button type="button" class="btn-ghost" id="downloadBtn">Download .txt</button>
-          </div>
+    <div class="card">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-meta" id="meta">ECOSOC · 60-Second Opening</div>
+          <div class="sheet-title" id="title">Republic of Azerbaijan</div>
         </div>
+        <div class="sheet-actions">
+          <button type="button" id="copyBtn" class="btn btn-ghost">Copy</button>
+          <button type="button" id="dlBtn" class="btn btn-ghost">.txt</button>
+        </div>
+      </div>
 
-        <div id="speechOutput" class="speech-body" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
+      <div id="draft" class="draft" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
 
-Today, reliable digital infrastructure is no longer a secondary development goal; it is the backbone of trade, education, and public resilience. Yet nearly one-third of the global population remains offline, concentrated in regions least able to absorb high capital costs alone.
+Reliable digital infrastructure is now the backbone of trade, education, and public resilience. Yet millions remain offline in regions least able to absorb high capital costs alone.
 
-The delegation of the Republic of Azerbaijan believes this gap requires practical financing rather than isolated pledges. Through regional connectivity initiatives and public-private frameworks, my country has seen how cross-border partnerships lower deployment costs while strengthening local technical capacity.
-
-In this committee, we propose establishing blended-finance windows tied to measurable rural broadband benchmarks and open technology transfer. Let us move beyond declarations and draft a framework that turns connectivity into shared economic stability.
+The delegation of the Republic of Azerbaijan supports practical financing—blended windows, open technical capacity, and measurable benchmarks—so committee commitments turn into real outcomes.
 
 Thank you, Chair.</div>
 
-        <div class="paper-footer">
-          <span>Click anywhere on the draft to edit directly.</span>
-          <div class="stats">
-            <span id="wordCount">126 words</span>
-            <span id="estTime">~58s delivery</span>
-          </div>
-        </div>
+      <div class="sheet-foot">
+        <span>Editable preview draft</span>
+        <span id="stats">64 words · ~29s</span>
       </div>
-    </section>
-
-    <section id="committees" class="block">
-      <div class="section-head">
-        <div class="eyebrow">Coverage</div>
-        <h2>Built for standard UN and THIMUN committees.</h2>
-        <p>Every draft adapts its diplomatic phrasing, mandate boundaries, and call to action to the actual council you are representing.</p>
-      </div>
-      <div class="committee-grid">
-        <div class="committee-item"><strong>UNSC</strong><span>Security Council</span></div>
-        <div class="committee-item"><strong>ECOSOC</strong><span>Economic &amp; Social Council</span></div>
-        <div class="committee-item"><strong>GA1 · DISEC</strong><span>Disarmament &amp; International Security</span></div>
-        <div class="committee-item"><strong>GA2 · ECOFIN</strong><span>Economic &amp; Financial</span></div>
-        <div class="committee-item"><strong>GA3 · SOCHUM</strong><span>Social, Humanitarian &amp; Cultural</span></div>
-        <div class="committee-item"><strong>GA4 · SPECPOL</strong><span>Special Political &amp; Decolonization</span></div>
-        <div class="committee-item"><strong>GA6 · Legal</strong><span>International Law &amp; Treaties</span></div>
-        <div class="committee-item"><strong>HRC</strong><span>Human Rights Council</span></div>
-        <div class="committee-item"><strong>WHO</strong><span>World Health Organization</span></div>
-        <div class="committee-item"><strong>UNHCR</strong><span>Refugee Agency</span></div>
-        <div class="committee-item"><strong>UNEP</strong><span>Environment Programme</span></div>
-        <div class="committee-item"><strong>UNODC &amp; UNESCO</strong><span>Crime Prevention, Education &amp; Culture</span></div>
-      </div>
-    </section>
-
-    <section id="pricing" class="block">
-      <div class="pricing-wrap">
-        <div>
-          <div class="eyebrow">Simple Pricing</div>
-          <h2 style="font-family:'Source Serif 4',Georgia,serif;font-size:2rem;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;">One conference fee. No monthly traps.</h2>
-          <p style="color:var(--muted);font-size:0.96rem;margin-bottom:16px;">Try 1 free speech preview here, then unlock the full 72-Hour Conference Pass on Gumroad for unlimited speeches, PDF study-guide sync, and .docx resolutions.</p>
-        </div>
-        <div class="price-card">
-          <div class="price-label">72-Hour Conference Pass</div>
-          <div class="price-amount">$6</div>
-          <div class="price-note">One-time payment via Gumroad · Instant access</div>
-          <ul class="check-list">
-            <li>Unlimited floor speeches across all committees</li>
-            <li>Background / study guide PDF sync</li>
-            <li>Bloc &amp; POI strategy packs</li>
-            <li>Formatted .docx draft resolutions</li>
-          </ul>
-          <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%;">Buy &amp; Open Delegate AI — $6</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="reviews" class="block">
-      <div class="section-head">
-        <div class="eyebrow">Feedback</div>
-        <h2>What delegates say.</h2>
-        <p>Notes from students using Delegate AI during conference prep and committee sessions.</p>
-      </div>
-      <div class="reviews-grid">
-        <div class="review-card">
-          <p>“Way cleaner than generic chatbots. It actually stayed inside the ECOSOC mandate and hit my 60-second limit on the first try.”</p>
-          <div class="review-author"><strong>Aylin M.</strong><span>Delegate · ECOSOC</span></div>
-        </div>
-        <div class="review-card">
-          <p>“Used it before THIMUN-style lobbying to structure my opening stance and tighten my policy points. Worth the $6 easily.”</p>
-          <div class="review-author"><strong>Murad K.</strong><span>Delegate · GA1 (DISEC)</span></div>
-        </div>
-        <div class="review-card">
-          <p>“The word-count pacing timer saved me from getting cut off by the Chair twice during GSL.”</p>
-          <div class="review-author"><strong>Sofiia R.</strong><span>Delegate · HRC</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="block" style="border-bottom:none;">
-      <div class="section-head">
-        <div class="eyebrow">Questions</div>
-        <h2>Frequently asked</h2>
-      </div>
-      <div class="faq-list">
-        <details>
-          <summary>Why can I only generate one free speech here?</summary>
-          <p>The intro desk gives you a single one-time preview. The $6 72-Hour Conference Pass unlocks unlimited generations, PDF uploads, and .docx resolutions in the War Room.</p>
-        </details>
-        <details>
-          <summary>Is this a monthly subscription?</summary>
-          <p>No. It is a $6 one-time payment on Gumroad.</p>
-        </details>
-      </div>
-    </section>
-
+    </div>
   </main>
 
-  <footer class="container">
-    <div>Built in Baku by an active MUN delegate.</div>
-    <div class="footer-links">
-      <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer">Live App</a>
-      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer">Gumroad ($6)</a>
+  <footer class="wrap">
+    <span>Delegate AI — $6 one-time 72-Hour Pass</span>
+    <div class="foot-links">
+      <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer">Open Live App</a>
+      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer">Gumroad</a>
       <a href="https://www.instagram.com/delegateai.mun?knvt=MXNuaWhnZWowcjV4OA==" target="_blank" rel="noopener noreferrer">Instagram</a>
     </div>
   </footer>
 
   <script>
-    const USED_KEY = 'delegateai_free_preview_used_v1';
+    const KEY = 'delegateai_preview_used_v2';
+    const form = document.getElementById('form');
+    const genBtn = document.getElementById('genBtn');
+    const lockedBox = document.getElementById('lockedBox');
+    const quotaLabel = document.getElementById('quotaLabel');
+    const quotaPill = document.getElementById('quotaPill');
+    const draft = document.getElementById('draft');
+    const meta = document.getElementById('meta');
+    const title = document.getElementById('title');
+    const stats = document.getElementById('stats');
 
-    const form = document.getElementById('speechForm');
-    const generateBtn = document.getElementById('generateBtn');
-    const quotaText = document.getElementById('quotaText');
-    const quotaBadge = document.getElementById('quotaBadge');
-    const unlockPanel = document.getElementById('unlockPanel');
-
-    const output = document.getElementById('speechOutput');
-    const paperMeta = document.getElementById('paperMeta');
-    const paperTitle = document.getElementById('paperTitle');
-    const wordCountEl = document.getElementById('wordCount');
-    const estTimeEl = document.getElementById('estTime');
-    const copyBtn = document.getElementById('copyBtn');
-    const downloadBtn = document.getElementById('downloadBtn');
-
-    function isLocked() {
-      return localStorage.getItem(USED_KEY) === 'true';
+    function used() {
+      return localStorage.getItem(KEY) === '1';
     }
 
-    function syncQuotaUI() {
-      if (isLocked()) {
-        generateBtn.disabled = true;
-        generateBtn.textContent = 'Free Preview Used';
-        quotaText.textContent = '0 free previews left';
-        quotaBadge.textContent = 'Locked';
-        unlockPanel.style.display = 'block';
+    function syncUI() {
+      if (used()) {
+        genBtn.disabled = true;
+        genBtn.textContent = 'Free Preview Used';
+        quotaLabel.textContent = '0 free previews left';
+        quotaPill.textContent = 'Unlock in App';
+        lockedBox.style.display = 'block';
       } else {
-        generateBtn.disabled = false;
-        generateBtn.textContent = 'Generate Free Preview (1 Use)';
-        quotaText.textContent = '1 free preview remaining';
-        quotaBadge.textContent = '1-Time Pass';
-        unlockPanel.style.display = 'none';
+        genBtn.disabled = false;
+        genBtn.textContent = 'Generate Free Preview';
+        quotaLabel.textContent = '1 free preview remaining';
+        quotaPill.textContent = 'Free Trial';
+        lockedBox.style.display = 'none';
       }
     }
 
     function updateStats() {
-      const text = output.innerText.trim();
+      const text = draft.innerText.trim();
       const words = text ? text.split(/\s+/).length : 0;
-      const seconds = Math.round(words / 2.18);
-      wordCountEl.textContent = `${words} words`;
-      estTimeEl.textContent = `~${seconds}s delivery`;
-    }
-
-    function generatePreview({ committee, country, time, agenda, tone }) {
-      const focus = tone.trim() || 'multilateral cooperation, measurable accountability, and regional capacity-building';
-      const salutation = 'Honorable Chair, distinguished delegates,';
-      const templates = {
-        45: `${salutation}\n\nAddressing ${agenda.toLowerCase()} requires immediate, coordinated action rather than repetitive debate. The delegation of ${country} emphasizes that progress depends on ${focus.toLowerCase()}.\n\nIn ${committee}, we must prioritize practical mechanisms with clear timelines, transparent funding, and equal participation. ${country} stands ready to collaborate with all blocs to deliver a realistic resolution.\n\nThank you, Chair.`,
-        60: `${salutation}\n\nThe question of ${agenda.toLowerCase()} stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to respond.\n\nThe delegation of ${country} believes effective policy in ${committee} must rest on ${focus.toLowerCase()}. Rather than repeating broad commitments, our bloc should design implementable clauses backed by realistic financing and verifiable benchmarks.\n\nWe look forward to constructive lobbying and invite every delegation to join us in turning consensus into action.\n\nThank you, Chair.`,
-        90: `${salutation}\n\nAcross every region represented in this room, the realities surrounding ${agenda.toLowerCase()} test whether multilateralism can still deliver tangible results. Too often, past resolutions have articulated sound principles while leaving the hardest operational questions unanswered.\n\nThe delegation of ${country} enters ${committee} with a clear conviction: lasting solutions require ${focus.toLowerCase()}. This means aligning national priorities with international standards, ensuring equitable access to technical expertise, and protecting vulnerable populations from unintended economic shocks.\n\nSpecifically, our delegation proposes three pillars for today's working papers: first, transparent reporting mechanisms; second, targeted public-private partnerships that lower barriers to entry; and third, regional coordination hubs that translate policy into local implementation.\n\nDiplomacy is measured not by the elegance of our statements, but by the durability of the frameworks we leave behind. ${country} stands ready to work across regional lines to produce a resolution worthy of this council.\n\nThank you, Chair.`
-      };
-      return templates[time] || templates[60];
+      stats.textContent = `${words} words · ~${Math.round(words / 2.18)}s`;
     }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (isLocked()) {
-        syncQuotaUI();
-        return;
-      }
+      if (used()) return syncUI();
 
       const committee = document.getElementById('committee').value;
-      const country = document.getElementById('country').value.trim();
+      const country = document.getElementById('country').value.trim() || 'Delegation';
       const time = document.getElementById('time').value;
       const agenda = document.getElementById('agenda').value.trim();
-      const tone = document.getElementById('tone').value;
 
-      paperMeta.textContent = `${committee} · ${time}-Second Opening Statement`;
-      paperTitle.textContent = country;
-      output.textContent = generatePreview({ committee, country, time, agenda, tone });
+      meta.textContent = `${committee} · ${time}-Second Opening`;
+      title.textContent = country;
+      draft.textContent =
+        `Honorable Chair, distinguished delegates,\n\n` +
+        `Addressing ${agenda.toLowerCase()} requires decisive coordination in ${committee}. ` +
+        `The delegation of ${country} urges clear timelines, transparent financing, and shared accountability.\n\n` +
+        `Thank you, Chair.`;
+
+      localStorage.setItem(KEY, '1');
       updateStats();
-
-      localStorage.setItem(USED_KEY, 'true');
-      syncQuotaUI();
+      syncUI();
     });
 
-    output.addEventListener('input', updateStats);
+    draft.addEventListener('input', updateStats);
 
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(output.innerText.trim());
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => (copyBtn.textContent = prev), 1400);
-      } catch {
-        alert('Select the draft text and press Ctrl+C / Cmd+C to copy.');
-      }
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(draft.innerText.trim());
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
     });
 
-    downloadBtn.addEventListener('click', () => {
-      const slug = paperTitle.textContent.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      const blob = new Blob([output.innerText.trim()], { type: 'text/plain;charset=utf-8' });
+    document.getElementById('dlBtn').addEventListener('click', () => {
+      const blob = new Blob([draft.innerText.trim()], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${slug}_speech.txt`;
-      document.body.appendChild(a);
+      a.download = 'delegate_ai_speech.txt';
       a.click();
-      a.remove();
       URL.revokeObjectURL(url);
     });
 
-    syncQuotaUI();
     updateStats();
+    syncUI();
   </script>
-
 </body>
 </html>
+
