@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delegate AI — Diplomatic Speech Desk</title>
+  <title>Delegate AI — Diplomatic Speech Desk for Model UN</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F8F7F4;
@@ -16,7 +16,8 @@
       --border: #E2E2DC;
       --accent: #005B8F;
       --accent-hover: #004670;
-      --subtle-bg: #F1F0EB;
+      --subtle: #F1F0EB;
+      --coffee: #6B4F35;
     }
 
     * {
@@ -25,27 +26,45 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Header */
-    header {
-      border-bottom: 1px solid var(--border);
-      background-color: var(--bg);
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    .header-inner {
-      max-width: 1200px;
+    .container {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 18px 24px;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 68px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
     }
 
     .brand {
@@ -56,64 +75,148 @@
 
     .brand-name {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 600;
       letter-spacing: -0.02em;
-      color: var(--ink);
-      text-decoration: none;
     }
 
     .brand-tag {
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-    }
-
-    .header-meta {
-      font-size: 0.85rem;
       color: var(--muted);
     }
 
-    /* Main Layout */
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 40px 24px 72px;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 48px;
-      align-items: start;
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
-    @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        gap: 32px;
-        padding: 28px 18px 56px;
+    nav a:hover {
+      color: var(--ink);
+    }
+
+    .nav-cta {
+      background-color: var(--ink);
+      color: #FFFFFF !important;
+      padding: 8px 14px;
+      border-radius: 3px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      background-color: var(--accent);
+    }
+
+    @media (max-width: 720px) {
+      nav a:not(.nav-cta) {
+        display: none;
       }
     }
 
-    /* Left Column: Intro & Controls */
-    .intro h1 {
+    /* Hero / Speech Desk */
+    .hero {
+      padding: 48px 0 64px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 44px;
+      align-items: start;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 32px 0 48px;
+      }
+    }
+
+    .eyebrow {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 2.1rem;
+      font-size: 2.35rem;
       font-weight: 500;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
     }
 
-    .intro p {
-      font-size: 0.94rem;
+    .hero-sub {
+      font-size: 0.96rem;
       color: var(--muted);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-coffee {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: #FFFFFF;
+      border: 1px solid var(--ink);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--subtle);
+      border-color: var(--ink);
+    }
+
+    .btn-coffee {
+      background-color: var(--coffee);
+      color: #FFFFFF;
+      border: 1px solid var(--coffee);
+    }
+
+    .btn-coffee:hover {
+      opacity: 0.9;
+    }
+
+    /* Form Controls */
     .form-panel {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       padding-top: 20px;
       border-top: 1px solid var(--border);
     }
@@ -121,11 +224,11 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -135,14 +238,13 @@
     input, select, textarea {
       width: 100%;
       font-family: 'DM Sans', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--ink);
       background-color: var(--paper);
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 3px;
       outline: none;
-      transition: border-color 0.15s ease;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -151,46 +253,26 @@
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 68px;
     }
 
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .btn-primary {
-      margin-top: 4px;
-      width: 100%;
-      background-color: var(--ink);
-      color: #FFFFFF;
-      border: 1px solid var(--ink);
-      padding: 12px 16px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 500;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* Right Column: Paper Preview Sheet */
+    /* Editable Paper Sheet */
     .paper-sheet {
       background-color: var(--paper);
       border: 1px solid var(--border);
-      padding: 40px 44px;
+      padding: 36px 40px;
       border-radius: 3px;
     }
 
     @media (max-width: 600px) {
       .paper-sheet {
-        padding: 24px 20px;
+        padding: 22px 18px;
       }
     }
 
@@ -198,27 +280,26 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
-      padding-bottom: 18px;
+      gap: 12px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
     .paper-meta {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .paper-title {
       font-family: 'Source Serif 4', Georgia, serif;
       font-size: 1.35rem;
       font-weight: 500;
-      color: var(--ink);
     }
 
     .paper-actions {
@@ -230,23 +311,21 @@
       background-color: transparent;
       color: var(--ink);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.8rem;
+      padding: 5px 11px;
+      font-size: 0.78rem;
       font-weight: 500;
       border-radius: 3px;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-ghost:hover {
-      background-color: var(--subtle-bg);
+      background-color: var(--subtle);
       border-color: var(--ink);
     }
 
     .speech-body {
       font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       line-height: 1.78;
       color: var(--ink);
       min-height: 290px;
@@ -254,18 +333,14 @@
       white-space: pre-wrap;
     }
 
-    .speech-body:focus {
-      background-color: #FCFBF9;
-    }
-
     .paper-footer {
-      margin-top: 28px;
+      margin-top: 26px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
       flex-wrap: wrap;
       gap: 8px;
@@ -276,204 +351,49 @@
       gap: 16px;
     }
 
-    /* Footer */
-    footer {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    footer a {
-      color: var(--ink);
-      text-decoration: none;
+    /* Section Defaults */
+    section.block {
+      padding: 64px 0;
       border-bottom: 1px solid var(--border);
     }
 
-    footer a:hover {
-      border-color: var(--ink);
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <a href="#" class="brand-name">Delegate AI</a>
-        <span class="brand-tag">Speech Desk</span>
-      </div>
-      <div class="header-meta">Structured drafting for Model UN</div>
-    </div>
-  </header>
-
-  <main>
-    <!-- Left Panel: Controls -->
-    <section class="intro">
-      <h1>Draft speeches built for committee.</h1>
-      <p>Prepare structured opening statements and GSL remarks calibrated to your committee mandate, country policy, and speaking time.</p>
-
-      <form id="speechForm" class="form-panel">
-        <div class="field">
-          <label for="committee">Committee</label>
-          <select id="committee">
-            <option value="ECOSOC">ECOSOC — Economic & Social Council</option>
-            <option value="GA1">GA1 — DISEC</option>
-            <option value="GA3">GA3 — SOCHUM</option>
-            <option value="UNSC">UNSC — Security Council</option>
-            <option value="WHO">WHO — World Health Organization</option>
-            <option value="HRC">HRC — Human Rights Council</option>
-          </select>
-        </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label for="country">Country</label>
-            <input type="text" id="country" value="Republic of Azerbaijan" placeholder="e.g. Germany" required />
-          </div>
-          <div class="field">
-            <label for="time">Speaking Time</label>
-            <select id="time">
-              <option value="45">45 seconds (~95 words)</option>
-              <option value="60" selected>60 seconds (~130 words)</option>
-              <option value="90">90 seconds (~195 words)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="agenda">Agenda Topic</label>
-          <textarea id="agenda" required>Financing sustainable digital infrastructure in developing economies</textarea>
-        </div>
-
-        <div class="field">
-          <label for="tone">Stance / Focus (optional)</label>
-          <input type="text" id="tone" value="Cross-border connectivity, blended finance, local capacity" placeholder="Key policy angles..." />
-        </div>
-
-        <button type="submit" class="btn-primary">Generate Draft</button>
-      </form>
-    </section>
-
-    <!-- Right Panel: Editable Paper Sheet -->
-    <section class="paper-sheet" aria-label="Speech draft">
-      <div class="paper-header">
-        <div>
-          <div class="paper-meta" id="paperMeta">ECOSOC · 60-Second Opening Statement</div>
-          <h2 class="paper-title" id="paperTitle">Republic of Azerbaijan</h2>
-        </div>
-        <div class="paper-actions">
-          <button type="button" class="btn-ghost" id="copyBtn">Copy</button>
-          <button type="button" class="btn-ghost" id="downloadBtn">Download .txt</button>
-        </div>
-      </div>
-
-      <div id="speechOutput" class="speech-body" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
-
-Today, reliable digital infrastructure is no longer a secondary development goal; it is the backbone of trade, education, and public resilience. Yet nearly one-third of the global population remains offline, concentrated in regions least able to absorb high capital costs alone.
-
-The delegation of the Republic of Azerbaijan believes this gap requires practical financing rather than isolated pledges. Through regional connectivity initiatives and public-private frameworks, my country has seen how cross-border partnerships lower deployment costs while strengthening local technical capacity.
-
-In this committee, we propose establishing blended-finance windows tied to measurable rural broadband benchmarks and open technology transfer. Let us move beyond declarations and draft a framework that turns connectivity into shared economic stability.
-
-Thank you, Chair.</div>
-
-      <div class="paper-footer">
-        <span>Click anywhere on the draft to edit directly.</span>
-        <div class="stats">
-          <span id="wordCount">126 words</span>
-          <span id="estTime">~58s delivery</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div>Built in Baku by an active MUN delegate tired of generic prep templates.</div>
-    <div><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a></div>
-  </footer>
-
-  <script>
-    const form = document.getElementById('speechForm');
-    const output = document.getElementById('speechOutput');
-    const paperMeta = document.getElementById('paperMeta');
-    const paperTitle = document.getElementById('paperTitle');
-    const wordCountEl = document.getElementById('wordCount');
-    const estTimeEl = document.getElementById('estTime');
-    const copyBtn = document.getElementById('copyBtn');
-    const downloadBtn = document.getElementById('downloadBtn');
-
-    function updateStats() {
-      const text = output.innerText.trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      const seconds = Math.round(words / 2.18); // ~130 WPM MUN pace
-      wordCountEl.textContent = `${words} words`;
-      estTimeEl.textContent = `~${seconds}s delivery`;
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 32px;
     }
 
-    function generateSpeech({ committee, country, time, agenda, tone }) {
-      const focus = tone.trim() || 'multilateral cooperation, measurable accountability, and regional capacity-building';
-      const salutation = 'Honorable Chair, distinguished delegates,';
-
-      const openings = {
-        45: `${salutation}\n\nAddressing ${agenda.toLowerCase()} requires immediate, coordinated action rather than repetitive debate. The delegation of ${country} emphasizes that progress depends on ${focus.toLowerCase()}.\n\nIn ${committee}, we must prioritize practical mechanisms with clear timelines, transparent funding, and equal participation for developing states. ${country} stands ready to collaborate with all blocs to deliver a realistic resolution.\n\nThank you, Chair.`,
-        60: `${salutation}\n\nThe question of ${agenda.toLowerCase()} stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to respond.\n\nThe delegation of ${country} believes effective policy in ${committee} must rest on ${focus.toLowerCase()}. Rather than repeating broad commitments, our bloc should design implementable clauses backed by realistic financing and verifiable benchmarks.\n\nWe look forward to constructive lobbying and invite every delegation to join us in turning consensus into action.\n\nThank you, Chair.`,
-        90: `${salutation}\n\nAcross every region represented in this room, the realities surrounding ${agenda.toLowerCase()} test whether multilateralism can still deliver tangible results. Too often, past resolutions have articulated sound principles while leaving the hardest operational questions unanswered.\n\nThe delegation of ${country} enters ${committee} with a clear conviction: lasting solutions require ${focus.toLowerCase()}. This means aligning national priorities with international standards, ensuring equitable access to technical expertise, and protecting vulnerable populations from unintended economic shocks.\n\nSpecifically, our delegation proposes three pillars for today's working papers: first, transparent reporting mechanisms; second, targeted public-private partnerships that lower barriers to entry; and third, regional coordination hubs that translate policy into local implementation.\n\nDiplomacy is measured not by the elegance of our statements, but by the durability of the frameworks we leave behind. ${country} stands ready to work across regional lines to produce a resolution worthy of this council.\n\nThank you, Chair.`
-      };
-
-      return openings[time] || openings[60];
+    .section-head h2 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const committee = document.getElementById('committee').value;
-      const country = document.getElementById('country').value.trim();
-      const time = document.getElementById('time').value;
-      const agenda = document.getElementById('agenda').value.trim();
-      const tone = document.getElementById('tone').value;
+    .section-head p {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
 
-      paperMeta.textContent = `${committee} · ${time}-Second Opening Statement`;
-      paperTitle.textContent = country;
-      output.textContent = generateSpeech({ committee, country, time, agenda, tone });
-      updateStats();
-    });
+    /* Committees Strip */
+    .committee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
 
-    output.addEventListener('input', updateStats);
+    .committee-item {
+      background-color: var(--paper);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 3px;
+    }
 
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(output.innerText.trim());
-        const original = copyBtn.textContent;
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => (copyBtn.textContent = original), 1400);
-      } catch {
-        alert('Select the draft text and press Ctrl+C / Cmd+C to copy.');
-      }
-    });
+    .committee-item strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
 
-    downloadBtn.addEventListener('click', () => {
-      const country = paperTitle.textContent.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      const blob = new Blob([output.innerText.trim()], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${country}_speech.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
-
-    // Initialize word count on load
-    updateStats();
-  </script>
-
-</body>
-</html>
+    .committee-item span {
+      font-size:
