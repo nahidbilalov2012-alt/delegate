@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Delegate AI — Model UN Speech & Resolution Generator</title>
+  <meta name="google-site-verification" content="CueK_SC2UH6awCxFJQ-qKRKQP5ej_NBpfmxFVcvfmtk" />
   <meta name="description" content="Generate timed Model UN speeches, CWMUN & THIMUN .docx resolutions, and POI strategies in seconds with Delegate AI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -286,23 +287,17 @@ Thank you, Chair.</div>
     const committeeInput = document.getElementById('committee');
     const committeeError = document.getElementById('committeeError');
 
-    // STRICT ALLOW-LIST ONLY (no blocklist)
     const ALLOWED_COMMITTEES = new Set([
-      // Core UN Organs
       'GA', 'UNGA', 'GENERAL ASSEMBLY', 'UNITED NATIONS GENERAL ASSEMBLY',
       'SC', 'UNSC', 'SECURITY COUNCIL', 'UNITED NATIONS SECURITY COUNCIL',
       'ECOSOC', 'ECONOMIC AND SOCIAL COUNCIL', 'TRUSTEESHIP COUNCIL',
       'ICJ', 'INTERNATIONAL COURT OF JUSTICE', 'SECRETARIAT',
-
-      // General Assembly Committees (1-6)
       'GA1', 'GA 1', 'DISEC', 'FIRST COMMITTEE', 'GA1 (DISEC)', 'DISARMAMENT AND INTERNATIONAL SECURITY', 'DISARMAMENT AND INTERNATIONAL SECURITY COMMITTEE',
       'GA2', 'GA 2', 'ECOFIN', 'SECOND COMMITTEE', 'GA2 (ECOFIN)', 'ECONOMIC AND FINANCIAL', 'ECONOMIC AND FINANCIAL COMMITTEE',
       'GA3', 'GA 3', 'SOCHUM', 'THIRD COMMITTEE', 'GA3 (SOCHUM)', 'SOCIAL, HUMANITARIAN AND CULTURAL', 'SOCIAL HUMANITARIAN AND CULTURAL COMMITTEE',
       'GA4', 'GA 4', 'SPECPOL', 'FOURTH COMMITTEE', 'GA4 (SPECPOL)', 'SPECIAL POLITICAL AND DECOLONIZATION',
       'GA5', 'GA 5', 'FIFTH COMMITTEE', 'ADMINISTRATIVE AND BUDGETARY', 'ADMIN AND BUDGETARY',
       'GA6', 'GA 6', 'LEGAL', 'SIXTH COMMITTEE', 'GA6 (LEGAL)', 'LEGAL COMMITTEE',
-
-      // UN Specialized Agencies, Funds & Programmes
       'WHO', 'WORLD HEALTH ORGANIZATION',
       'UNICEF', 'UNITED NATIONS CHILDRENS FUND', "UNITED NATIONS CHILDREN'S FUND",
       'UNESCO', 'UNITED NATIONS EDUCATIONAL, SCIENTIFIC AND CULTURAL ORGANIZATION',
@@ -311,7 +306,7 @@ Thank you, Chair.</div>
       'UNDP', 'UNITED NATIONS DEVELOPMENT PROGRAMME', 'UNITED NATIONS DEVELOPMENT PROGRAM',
       'UNODC', 'UNITED NATIONS OFFICE ON DRUGS AND CRIME',
       'UNHRC', 'HRC', 'HUMAN RIGHTS COUNCIL', 'UNITED NATIONS HUMAN RIGHTS COUNCIL',
-      'UNWOMEN', 'UN WOMEN', 'CSW', 'COMMISSION ON THE STATUS OF WOMEN',
+      'CSW', 'COMMISSION ON THE STATUS OF WOMEN',
       'UNFPA', 'UNITED NATIONS POPULATION FUND',
       'UNRWA', 'UN-HABITAT', 'UN HABITAT', 'WFP', 'WORLD FOOD PROGRAMME', 'WORLD FOOD PROGRAM',
       'FAO', 'FOOD AND AGRICULTURE ORGANIZATION',
@@ -326,13 +321,9 @@ Thank you, Chair.</div>
       'UNWTO', 'UN TOURISM', 'WORLD TOURISM ORGANIZATION',
       'IAEA', 'INTERNATIONAL ATOMIC ENERGY AGENCY',
       'UNCTAD', 'UNAIDS', 'UNOOSA', 'UNDRR', 'UNOPS', 'OCHA', 'UNITAR', 'UNFCCC', 'COP',
-
-      // Financial & Trade Bodies
       'IMF', 'INTERNATIONAL MONETARY FUND',
       'WORLD BANK', 'IBRD', 'IDA', 'IFC', 'WTO', 'WORLD TRADE ORGANIZATION',
       'OECD', 'G7', 'G20', 'BRICS', 'OPEC',
-
-      // Regional & International Organizations
       'NATO', 'NORTH ATLANTIC TREATY ORGANIZATION',
       'EU', 'EUROPEAN UNION', 'EUROPEAN COUNCIL', 'EUROPEAN PARLIAMENT', 'EUROPEAN COMMISSION',
       'AU', 'AFRICAN UNION', 'ARAB LEAGUE', 'LEAGUE OF ARAB STATES',
@@ -345,8 +336,6 @@ Thank you, Chair.</div>
       'ITLOS', 'CD', 'CONFERENCE ON DISARMAMENT', 'CND', 'COMMISSION ON NARCOTIC DRUGS',
       'CCPCJ', 'UNFF', 'UNITED NATIONS FORUM ON FORESTS', 'UNPBC', 'PEACEBUILDING COMMISSION',
       'AP', 'EC', 'ECOSOC COMMISSION', 'UNSC HISTORICAL',
-
-      // Standard MUN Crisis & Specialized Formats
       'CRISIS', 'CRISIS COMMITTEE', 'HISTORICAL CRISIS', 'HCC', 'HISTORICAL SECURITY COUNCIL', 'HSC',
       'FUTURISTIC CRISIS', 'FCC', 'FUTURISTIC SECURITY COUNCIL', 'FSC',
       'JOINT CRISIS', 'JCC', 'JOINT CRISIS COMMITTEE', 'CABINET', 'SECURITY CABINET',
