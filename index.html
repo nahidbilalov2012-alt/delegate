@@ -20,6 +20,14 @@ except ImportError:
 GUMROAD_LINK = "https://delegateai1.gumroad.com/l/adqfue?wanted=true"
 GUMROAD_PRODUCT_ID = "oXQh4pSyByu8nIFrzAFJyw=="
 
+MUN_FORMATS = [
+    "CWMUN",
+    "THIMUN",
+    "HMUN (Harvard)",
+    "PMUNC / YMUN",
+    "WorldMUN",
+]
+
 
 def get_gemini_client():
     api_key = None
@@ -244,39 +252,59 @@ def generate_strategy_pack(committee: str, country: str, topic: str, context_sni
     )
 
 
+def is_security_council(committee: str) -> bool:
+    c = (committee or "").upper()
+    return any(tok in c for tok in ("UNSC", "SECURITY COUNCIL", "SC"))
+
+
 def generate_full_resolution(
     committee: str,
     country: str,
     topic: str,
     sponsors: str,
     signatories: str,
+    mun_format: str = "CWMUN",
     context_snippet: str = "",
 ) -> str:
+    body_line = (
+        f"THE {(committee or 'COMMITTEE').upper()},"
+        if mun_format == "THIMUN"
+        else f"The {committee or 'Committee'},"
+    )
+    sub_style = "a) / b) / c) (and i) / ii) / iii))" if mun_format == "THIMUN" else "(a) / (b) / (c) or a. / b. / c."
+    max_ops = "up to 20 operative clauses (strict 3-page THIMUN ceiling)" if mun_format == "THIMUN" else "10 to 12 detailed operative clauses"
+    binding_rule = (
+        "Security Council mandate: binding verbs such as Decides, Demands, and Authorizes are permitted."
+        if is_security_council(committee)
+        else "Non-Security Council mandate: do NOT use binding verbs (Demands, Decides, Authorizes, Condemns, Requires). Use Calls upon, Urges, Requests, Encourages, Recommends, Establishes, Invites."
+    )
+
     fallback = (
-        f"The {committee or 'Committee'},\n\n"
+        f"{body_line}\n\n"
         f"Reaffirming the purposes and principles of the Charter of the United Nations,\n\n"
         f"1. Calls upon Member States to cooperate on {topic or 'the current agenda'} through transparent national action plans;\n"
         f"2. Requests the Secretary-General to submit a progress report at the next session."
     )
     prompt = f"""
-You are a senior Model UN Chair drafting a full, conference-ready UN Draft Resolution (CWMUN / THIMUN standard) that fills 2–3 pages when exported to Word.
+You are a senior Model UN Chair drafting a full, conference-ready Draft Resolution in {mun_format} format (2–3 pages when exported to Word).
 
 DETAILS:
+- Format Standard: {mun_format}
 - Committee: {committee}
-- Main Sponsor: {country}
-- Additional Sponsors: {sponsors}
+- Main Sponsor / Submitter: {country}
+- Sponsors / Co-Submitters: {sponsors}
 - Signatories: {signatories}
 - Topic / Question of: {topic}
-- Study Guide Context (use specific facts/mechanisms if present): {context_snippet[:4000]}
+- Study Guide Context: {context_snippet[:4000]}
 
-STRICT UN FORMATTING RULES:
-1. Do NOT write a title or intro chatter—start directly with "The {committee}," on its own line.
-2. Write 7 to 8 Preambulatory Clauses. Each must start with a classic preambulatory phrase (e.g., Reaffirming, Deeply concerned, Recognizing, Bearing in mind, Noting with appreciation, Emphasizing, Recalling, Alarmed by) and end with a comma (,). Put a blank line between each clause.
-3. Write 10 to 12 detailed Operative Clauses, numbered 1., 2., 3., ...
-   - Start each with a strong operative verb (e.g., Calls upon, Urges, Requests, Encourages, Recommends, Establishes, Invites, Emphasizes, Decides, Further invites).
-   - Include specific mechanisms, funding, timelines, oversight, and concrete sub-clauses (a., b., c.) on at least 5 of the operative clauses so it reads like a real 2–3 page UN paper.
-   - End every operative clause with a semicolon (;) EXCEPT the very last clause, which must end with a period (.).
-4. Use formal, authentic UN diplomatic language. No markdown bolding (**), no commentary before or after.
+STRICT FORMATTING RULES:
+1. Start directly with "{body_line}" on its own line—no title or intro chatter.
+2. Write 7 to 8 Preambulatory Clauses ending in commas (,), separated by blank lines.
+3. Write {max_ops}, numbered 1., 2., 3., ... with underlined/strong operative verbs.
+4. Use sub-clauses in {sub_style} on at least 5 operative clauses; never leave a single orphan sub-clause.
+5. End every operative clause with a semicolon (;) EXCEPT the very last clause, which ends with a period (.).
+6. {binding_rule}
+7. Use official UN country names (e.g., Türkiye). No markdown bolding (**) or commentary.
 """
     return run_ai_or_fallback(
         "You are an expert Model UN Chair and resolution drafter.",
@@ -292,63 +320,75 @@ def build_resolution_docx(
     sponsors: str,
     signatories: str,
     resolution_text: str,
+    mun_format: str = "CWMUN",
 ) -> bytes:
     doc = Document()
     style = doc.styles["Normal"]
     style.font.name = "Times New Roman"
-    style.font.size = Pt(11.5)
+    style.font.size = Pt(12 if mun_format == "THIMUN" else 11.5)
     style.paragraph_format.space_after = Pt(6)
     style.paragraph_format.line_spacing = 1.15
 
-    # Official UN / CWMUN header block
     header = doc.add_paragraph()
     header.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_title = header.add_run("DRAFT RESOLUTION")
     r_title.bold = True
     r_title.font.size = Pt(15)
 
-    meta_lines = [
-        ("FORUM / COMMITTEE: ", committee or "Committee"),
-        ("QUESTION OF: ", topic or "Agenda Item"),
-        ("MAIN SPONSOR: ", country or "Member State"),
-        ("SPONSORS: ", sponsors or country or "Member States"),
-        ("SIGNATORIES: ", signatories or "Various Member States"),
-    ]
+    if mun_format == "THIMUN":
+        meta_lines = [
+            ("FORUM: ", (committee or "COMMITTEE").upper()),
+            ("QUESTION OF: ", topic or "Agenda Item"),
+            ("MAIN SUBMITTER: ", country or "Member State"),
+            ("CO-SUBMITTERS: ", sponsors or "None"),
+        ]
+    elif mun_format == "WorldMUN":
+        meta_lines = [
+            ("Committee: ", committee or "Committee"),
+            ("Topic: ", topic or "Agenda Item"),
+            ("Signatories: ", signatories or country or "Member States"),
+        ]
+    else:
+        meta_lines = [
+            ("Committee: ", committee or "Committee"),
+            ("Topic: ", topic or "Agenda Item"),
+            ("Sponsors: ", sponsors or country or "Member States"),
+            ("Signatories: ", signatories or "Various Member States"),
+        ]
+
     for label, val in meta_lines:
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(2)
         p.add_run(label).bold = True
         p.add_run(val)
 
-    # Divider line
     div = doc.add_paragraph()
     div.paragraph_format.space_before = Pt(4)
     div.paragraph_format.space_after = Pt(10)
     div.add_run("_" * 72)
 
-    # Parse AI-generated resolution line by line
     for raw_line in (resolution_text or "").splitlines():
         line = raw_line.strip()
         if not line:
             continue
 
-        # "The ECOFIN," line
         if line.lower().startswith("the ") and line.endswith(","):
             p = doc.add_paragraph()
             p.paragraph_format.space_after = Pt(8)
-            p.add_run(line).italic = True
+            p.add_run(line.upper() if mun_format == "THIMUN" else line).italic = True
             continue
 
-        # Sub-clauses: a., b., c. or (a)
-        sub_match = re.match(r"^([a-z]\.|\([a-z]\))\s+(.*)$", line)
+        sub_match = re.match(r"^(\(?[a-z]\)?[\.\)])\s+(.*)$", line)
         if sub_match:
+            marker = sub_match.group(1)
+            if mun_format == "THIMUN" and marker.endswith("."):
+                marker = marker[:-1] + ")"
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Inches(0.6)
-            p.add_run(f"{sub_match.group(1)} ").bold = True
+            p.add_run(f"{marker} ").bold = True
             p.add_run(sub_match.group(2))
             continue
 
-        # Operative clauses: 1. Calls upon ...
         op_match = re.match(r"^(\d+\.)\s+([A-Za-z-]+(?:\s+[A-Za-z-]+){0,1})\s+(.*)$", line)
         if op_match:
             p = doc.add_paragraph()
@@ -359,14 +399,14 @@ def build_resolution_docx(
             p.add_run(f" {op_match.group(3)}")
             continue
 
-        # Preambulatory clauses
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(6)
         parts = line.split(" ", 2)
         if len(parts) >= 2:
             lead = (
                 f"{parts[0]} {parts[1]}"
-                if parts[0].lower() in ("deeply", "noting", "bearing", "fully", "keeping", "having", "gravely", "firmly", "conscious", "taking")
+                if parts[0].lower()
+                in ("deeply", "noting", "bearing", "fully", "keeping", "having", "gravely", "firmly", "conscious", "taking")
                 else parts[0]
             )
             rest = line[len(lead):].lstrip()
@@ -397,7 +437,7 @@ st.markdown(
     <div class="hero-wrap">
         <h1 class="hero-title">Win Committee Before Unmod Starts.</h1>
         <p class="hero-sub">
-            Generate timed floor speeches, sync your study guide PDF, counter POIs, and export full 2–3 page <strong>.docx</strong> UN resolutions.
+            Generate timed floor speeches, sync your study guide PDF, counter POIs, and export conference-formatted <strong>.docx</strong> resolutions.
         </p>
     </div>
     """,
@@ -469,20 +509,22 @@ else:
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     tab_res, tab_strat, tab_speech = st.tabs(["Resolution (.docx)", "Bloc & POI Strategy", "Unlimited Speeches"])
     with tab_res:
+        mun_format = st.selectbox("MUN Resolution Format", MUN_FORMATS, index=0)
         rc1, rc2 = st.columns(2)
         with rc1:
-            res_sponsors = st.text_input("Sponsors", value=country)
+            res_sponsors = st.text_input("Sponsors / Co-Submitters", value=country)
         with rc2:
             res_signatories = st.text_input("Signatories", value="France, Germany, Japan, Brazil, Türkiye")
 
-        if st.button("Generate Full 2–3 Page UN Resolution", use_container_width=True):
-            with st.spinner("Drafting full UN resolution (preambulatory + operative clauses)..."):
+        if st.button("Generate Full 2–3 Page Resolution", use_container_width=True):
+            with st.spinner(f"Drafting {mun_format} resolution..."):
                 st.session_state.full_resolution_text = generate_full_resolution(
                     committee=committee,
                     country=country,
                     topic=topic,
                     sponsors=res_sponsors,
                     signatories=res_signatories,
+                    mun_format=mun_format,
                     context_snippet=st.session_state.study_guide_text,
                 )
 
@@ -501,12 +543,14 @@ else:
                 sponsors=res_sponsors,
                 signatories=res_signatories,
                 resolution_text=res_text,
+                mun_format=mun_format,
             )
             safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", (country or "delegate").strip()).lower()
+            fmt_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", mun_format.strip()).lower()
             st.download_button(
-                label="Download Full UN Resolution (.docx)",
+                label=f"Download {mun_format} Resolution (.docx)",
                 data=docx_data,
-                file_name=f"{safe_slug}_draft_resolution.docx",
+                file_name=f"{safe_slug}_{fmt_slug}_resolution.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 use_container_width=True,
             )
