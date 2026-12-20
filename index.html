@@ -1,374 +1,540 @@
- <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delegate AI — MUN Speech Desk</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #F8F7F4;
-      --surface: #FFFFFF;
-      --surface-soft: #F1F0EB;
-      --ink: #1A1A1A;
-      --muted: #5C5C57;
-      --line: #E2E2DC;
-      --accent: #005B8F;
-      --accent-dark: #004269;
-    }
+from io import BytesIO
+import os
+import re
+import requests
+import streamlit as st
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+try:
+    from pypdf import PdfReader
+except ImportError:
+    PdfReader = None
 
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(248, 247, 244, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav {
-      height: 70px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
+try:
+    from google import genai
+except ImportError:
+    genai = None
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 11px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
-      border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
-    }
-    .btn-dark { background: var(--ink); color: #FFF; }
-    .btn-dark:hover:not(:disabled) { background: var(--accent); }
-    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-accent { background: var(--accent); color: #FFF; }
-    .btn-accent:hover { background: var(--accent-dark); }
-    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
-    .btn-ghost:hover { border-color: var(--ink); }
+GUMROAD_LINK = "https://delegateai1.gumroad.com/l/adqfue?wanted=true"
+GUMROAD_PRODUCT_ID = "oXQh4pSyByu8nIFrzAFJyw=="
 
-    .hero {
-      padding: 52px 0 64px;
-      display: grid; grid-template-columns: 400px 1fr; gap: 32px; align-items: start;
-    }
-    @media (max-width: 920px) {
-      .hero { grid-template-columns: 1fr; padding: 32px 0 48px; }
-    }
 
-    .kicker {
-      display: inline-block; font-size: 0.74rem; font-weight: 700;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
-      background: #E8F2F7; padding: 5px 10px; border-radius: 999px; margin-bottom: 14px;
-    }
-    h1 {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 500;
-      line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 12px;
-    }
-    .sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 22px; }
+def get_gemini_client():
+    api_key = None
+    try:
+        api_key = st.secrets.get("GEMINI_API_KEY")
+    except Exception:
+        api_key = None
+    if not api_key:
+        api_key = os.getenv("GEMINI_API_KEY")
+    if api_key and genai is not None:
+        return genai.Client(api_key=api_key)
+    return None
 
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 16px; padding: 24px;
-      box-shadow: 0 10px 30px rgba(26, 26, 26, 0.04);
-    }
 
-    .form { display: flex; flex-direction: column; gap: 13px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label {
-      display: block; font-size: 0.73rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px;
-    }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--ink);
-      border: 1px solid var(--line); border-radius: 10px;
-      padding: 10px 12px; font-family: inherit; font-size: 0.92rem; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #FFF; }
-    textarea { min-height: 70px; resize: vertical; }
+def get_access_codes() -> set[str]:
+    try:
+        raw = st.secrets.get("ACCESS_CODES", "")
+        if isinstance(raw, (list, tuple, set)):
+            return {str(c).strip().upper() for c in raw if str(c).strip()}
+        if isinstance(raw, str) and raw.strip():
+            return {c.strip().upper() for c in re.split(r"[,\n]+", raw) if c.strip()}
+    except Exception:
+        pass
+    return set()
 
-    .status-row {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.82rem; color: var(--muted); margin-bottom: 2px;
-    }
-    .pill {
-      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 3px 9px; border-radius: 999px; background: var(--surface-soft); color: var(--ink);
-    }
 
-    .locked-box {
-      display: none; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line);
-    }
-    .locked-box p { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
-    .locked-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 520px) { .locked-actions { grid-template-columns: 1fr; } }
+def verify_gumroad_license(license_key: str) -> tuple[bool, str]:
+    clean_key = license_key.strip()
+    if not clean_key:
+        return False, "Enter your license key or access code first."
 
-    .sheet-head {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; flex-wrap: wrap;
-    }
-    .sheet-meta {
-      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent);
-    }
-    .sheet-title {
-      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.45rem; font-weight: 500;
-    }
-    .sheet-actions { display: flex; gap: 8px; }
-    .draft {
-      font-family: 'Source Serif 4', Georgia, serif; font-size: 1.12rem; line-height: 1.8;
-      min-height: 310px; outline: none; white-space: pre-wrap;
-    }
-    .sheet-foot {
-      margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 8px;
-    }
+    if clean_key.upper() in get_access_codes():
+        return True, "72-Hour Conference Pass unlocked!"
 
-    footer {
-      border-top: 1px solid var(--line); padding: 28px 0 44px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      font-size: 0.86rem; color: var(--muted);
-    }
-    .foot-links { display: flex; gap: 18px; }
-    .foot-links a:hover { color: var(--ink); }
-  </style>
-</head>
-<body>
+    try:
+        resp = requests.post(
+            "https://api.gumroad.com/v2/licenses/verify",
+            data={
+                "product_id": GUMROAD_PRODUCT_ID,
+                "license_key": clean_key,
+                "increment_uses_count": "true",
+            },
+            timeout=10,
+        )
+        data = resp.json()
+        if data.get("success"):
+            purchase = data.get("purchase", {})
+            if purchase.get("refunded") or purchase.get("chargebacked"):
+                return False, "This pass was refunded or canceled."
+            if data.get("uses", 1) > 3:
+                return False, "This license key has reached its 3-device limit."
+            return True, "72-Hour Conference Pass unlocked!"
+        return False, "Invalid license key or access code."
+    except Exception:
+        return False, "Could not reach Gumroad to verify right now. Try again."
 
-  <header>
-    <div class="wrap nav">
-      <a href="#" class="brand">Delegate AI</a>
-      <div class="nav-actions">
-        <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Live App</a>
-        <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Buy Access — $6</a>
-      </div>
+
+st.set_page_config(
+    page_title="DelegateAI — AI War Room for Model UN",
+    page_icon="🏛️",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+st.markdown(
+    """
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+    <style>
+        #MainMenu {visibility: hidden;}
+        footer {visibility: hidden;}
+        header[data-testid="stHeader"] {background: #F8F7F4; border-bottom: 1px solid #E2E2DC;}
+        html, body, [class*="css"] {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1A1A1A;
+        }
+        .stApp, [data-testid="stAppViewContainer"] {
+            background: #F8F7F4;
+            color: #1A1A1A;
+        }
+        .block-container {max-width: 1040px; padding-top: 1.6rem; padding-bottom: 3rem;}
+        .top-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px; margin-bottom: 24px;
+            background: #FFFFFF;
+            border: 1px solid #E2E2DC; border-radius: 3px;
+        }
+        .brand-logo {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-weight: 600; font-size: 1.25rem; color: #1A1A1A; letter-spacing: -0.02em;
+        }
+        .pill-free {
+            font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 5px 12px; border-radius: 3px;
+            background: #F1F0EB; border: 1px solid #E2E2DC; color: #5C5C57;
+        }
+        .pill-pro {
+            font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 5px 12px; border-radius: 3px;
+            background: #E8F2F7; border: 1px solid #005B8F; color: #005B8F;
+        }
+        .hero-wrap {text-align: center; padding: 14px 12px 26px 12px;}
+        .hero-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: clamp(2.1rem, 4.5vw, 3rem); font-weight: 500;
+            margin: 8px 0 10px 0; color: #1A1A1A; letter-spacing: -0.025em;
+        }
+        .hero-sub {max-width: 640px; margin: 0 auto; color: #5C5C57; font-size: 1.02rem;}
+        .glass-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E2DC;
+            border-radius: 3px; padding: 24px 26px; margin-bottom: 18px;
+        }
+        .glass-card-gold {
+            background: #FFFFFF;
+            border: 1px solid #005B8F;
+            border-radius: 3px; padding: 24px 26px; margin-top: 12px;
+        }
+        .speech-output {
+            background: #F8F7F4;
+            border-left: 3px solid #005B8F;
+            border-radius: 3px; padding: 18px 20px; margin-top: 14px;
+            color: #1A1A1A; font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.08rem; line-height: 1.75; white-space: pre-wrap;
+        }
+        .stTextInput input, .stTextArea textarea, div[data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #1A1A1A !important;
+            border: 1px solid #E2E2DC !important;
+            border-radius: 3px !important;
+        }
+        .stButton > button, .stDownloadButton > button, a[data-testid="stLinkButton"] {
+            background: #1A1A1A !important;
+            color: #FFFFFF !important; border: 1px solid #1A1A1A !important;
+            border-radius: 3px !important; font-weight: 500 !important;
+        }
+        .stButton > button:hover, .stDownloadButton > button:hover, a[data-testid="stLinkButton"]:hover {
+            background: #005B8F !important;
+            border-color: #005B8F !important;
+            color: #FFFFFF !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+defaults = {
+    "pass_unlocked": False,
+    "free_speech_used": False,
+    "free_speech_text": "",
+    "study_guide_text": "",
+    "study_guide_name": "",
+    "strategy_output": "",
+    "full_resolution_text": "",
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
+
+
+def extract_pdf_text(uploaded_file) -> str:
+    if uploaded_file is None:
+        return ""
+    if PdfReader is None:
+        return "(Install 'pypdf' in requirements.txt to extract PDF text.)"
+    try:
+        reader = PdfReader(uploaded_file)
+        pages_text = [
+            f"--- Page {idx} ---\n{p.extract_text().strip()}"
+            for idx, p in enumerate(reader.pages, start=1)
+            if (p.extract_text() or "").strip()
+        ]
+        joined = "\n\n".join(pages_text)
+        return joined[:12000] if joined else "(No extractable text found in PDF.)"
+    except Exception as exc:
+        return f"(Could not read PDF: {exc})"
+
+
+def run_ai_or_fallback(system_prompt: str, user_prompt: str, fallback_text: str) -> str:
+    client = get_gemini_client()
+    if client is None:
+        return fallback_text
+    try:
+        resp = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=f"{system_prompt}\n\n{user_prompt}",
+        )
+        text = getattr(resp, "text", None)
+        return text.strip() if text else fallback_text
+    except Exception:
+        return fallback_text
+
+
+def generate_speech(committee: str, country: str, topic: str, seconds: int, context_snippet: str = "") -> str:
+    target_words = max(75, int(seconds * 2.1))
+    fallback = (
+        f"Honorable Chair, fellow delegates — {country or 'our delegation'} takes the floor in "
+        f"{committee or 'this committee'} on '{topic or 'the current agenda'}'. "
+        f"Within our {seconds}-second allocation (~{target_words} words), {country or 'we'} urge "
+        f"practical commitments grounded in clear mandate priorities."
+    )
+    return run_ai_or_fallback(
+        "You are an elite Model UN coach. Write sharp, persuasive floor speeches.",
+        f"Committee: {committee}\nDelegation: {country}\nTopic: {topic}\nTime: {seconds}s (~{target_words} words).\nStudy guide:\n{context_snippet[:2500]}",
+        fallback,
+    )
+
+
+def generate_strategy_pack(committee: str, country: str, topic: str, context_snippet: str = "") -> str:
+    fallback = (
+        f"### Bloc Strategy — {country or 'Delegation'} ({committee or 'Committee'})\n"
+        f"- **Core Pitch:** Frame '{topic or 'this topic'}' around clear timelines and measurable outcomes.\n"
+        f"- **POI Defense:** Highlight phased implementation, voluntary cooperation, and committee mandate scope."
+    )
+    return run_ai_or_fallback(
+        "You are a Model UN strategist. Produce crisp bloc positioning, POIs, and rebuttal lines.",
+        f"Committee: {committee}\nDelegation: {country}\nTopic: {topic}\nStudy guide:\n{context_snippet[:3500]}",
+        fallback,
+    )
+
+
+def generate_full_resolution(
+    committee: str,
+    country: str,
+    topic: str,
+    sponsors: str,
+    signatories: str,
+    context_snippet: str = "",
+) -> str:
+    fallback = (
+        f"The {committee or 'Committee'},\n\n"
+        f"Reaffirming the purposes and principles of the Charter of the United Nations,\n\n"
+        f"1. Calls upon Member States to cooperate on {topic or 'the current agenda'} through transparent national action plans;\n"
+        f"2. Requests the Secretary-General to submit a progress report at the next session."
+    )
+    prompt = f"""
+You are a senior Model UN Chair drafting a full, conference-ready UN Draft Resolution (CWMUN / THIMUN standard) that fills 2–3 pages when exported to Word.
+
+DETAILS:
+- Committee: {committee}
+- Main Sponsor: {country}
+- Additional Sponsors: {sponsors}
+- Signatories: {signatories}
+- Topic / Question of: {topic}
+- Study Guide Context (use specific facts/mechanisms if present): {context_snippet[:4000]}
+
+STRICT UN FORMATTING RULES:
+1. Do NOT write a title or intro chatter—start directly with "The {committee}," on its own line.
+2. Write 7 to 8 Preambulatory Clauses. Each must start with a classic preambulatory phrase (e.g., Reaffirming, Deeply concerned, Recognizing, Bearing in mind, Noting with appreciation, Emphasizing, Recalling, Alarmed by) and end with a comma (,). Put a blank line between each clause.
+3. Write 10 to 12 detailed Operative Clauses, numbered 1., 2., 3., ...
+   - Start each with a strong operative verb (e.g., Calls upon, Urges, Requests, Encourages, Recommends, Establishes, Invites, Emphasizes, Decides, Further invites).
+   - Include specific mechanisms, funding, timelines, oversight, and concrete sub-clauses (a., b., c.) on at least 5 of the operative clauses so it reads like a real 2–3 page UN paper.
+   - End every operative clause with a semicolon (;) EXCEPT the very last clause, which must end with a period (.).
+4. Use formal, authentic UN diplomatic language. No markdown bolding (**), no commentary before or after.
+"""
+    return run_ai_or_fallback(
+        "You are an expert Model UN Chair and resolution drafter.",
+        prompt,
+        fallback,
+    )
+
+
+def build_resolution_docx(
+    committee: str,
+    country: str,
+    topic: str,
+    sponsors: str,
+    signatories: str,
+    resolution_text: str,
+) -> bytes:
+    doc = Document()
+    style = doc.styles["Normal"]
+    style.font.name = "Times New Roman"
+    style.font.size = Pt(11.5)
+    style.paragraph_format.space_after = Pt(6)
+    style.paragraph_format.line_spacing = 1.15
+
+    # Official UN / CWMUN header block
+    header = doc.add_paragraph()
+    header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_title = header.add_run("DRAFT RESOLUTION")
+    r_title.bold = True
+    r_title.font.size = Pt(15)
+
+    meta_lines = [
+        ("FORUM / COMMITTEE: ", committee or "Committee"),
+        ("QUESTION OF: ", topic or "Agenda Item"),
+        ("MAIN SPONSOR: ", country or "Member State"),
+        ("SPONSORS: ", sponsors or country or "Member States"),
+        ("SIGNATORIES: ", signatories or "Various Member States"),
+    ]
+    for label, val in meta_lines:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(2)
+        p.add_run(label).bold = True
+        p.add_run(val)
+
+    # Divider line
+    div = doc.add_paragraph()
+    div.paragraph_format.space_before = Pt(4)
+    div.paragraph_format.space_after = Pt(10)
+    div.add_run("_" * 72)
+
+    # Parse AI-generated resolution line by line
+    for raw_line in (resolution_text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        # "The ECOFIN," line
+        if line.lower().startswith("the ") and line.endswith(","):
+            p = doc.add_paragraph()
+            p.paragraph_format.space_after = Pt(8)
+            p.add_run(line).italic = True
+            continue
+
+        # Sub-clauses: a., b., c. or (a)
+        sub_match = re.match(r"^([a-z]\.|\([a-z]\))\s+(.*)$", line)
+        if sub_match:
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Inches(0.6)
+            p.add_run(f"{sub_match.group(1)} ").bold = True
+            p.add_run(sub_match.group(2))
+            continue
+
+        # Operative clauses: 1. Calls upon ...
+        op_match = re.match(r"^(\d+\.)\s+([A-Za-z-]+(?:\s+[A-Za-z-]+){0,1})\s+(.*)$", line)
+        if op_match:
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Inches(0.25)
+            p.paragraph_format.space_before = Pt(4)
+            p.add_run(f"{op_match.group(1)} ")
+            p.add_run(op_match.group(2)).underline = True
+            p.add_run(f" {op_match.group(3)}")
+            continue
+
+        # Preambulatory clauses
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(6)
+        parts = line.split(" ", 2)
+        if len(parts) >= 2:
+            lead = (
+                f"{parts[0]} {parts[1]}"
+                if parts[0].lower() in ("deeply", "noting", "bearing", "fully", "keeping", "having", "gravely", "firmly", "conscious", "taking")
+                else parts[0]
+            )
+            rest = line[len(lead):].lstrip()
+            p.add_run(lead).italic = True
+            if rest:
+                p.add_run(f" {rest}")
+        else:
+            p.add_run(line)
+
+    output = BytesIO()
+    doc.save(output)
+    output.seek(0)
+    return output.getvalue()
+
+
+status_pill = (
+    '<span class="pill-pro">● 72H PASS ACTIVE</span>'
+    if st.session_state.pass_unlocked
+    else '<span class="pill-free">● FREE PREVIEW</span>'
+)
+
+st.markdown(
+    f"""
+    <div class="top-nav">
+        <div class="brand-logo">Delegate AI</div>
+        <div>{status_pill}</div>
     </div>
-  </header>
-
-  <main class="wrap hero">
-    <div>
-      <span class="kicker">Model UN Speech Desk</span>
-      <h1>One free preview. Full War Room after.</h1>
-      <p class="sub">Test one timed opening speech here. To unlock unlimited speeches, PDF study guides, and .docx resolutions, buy on Gumroad and paste your license key inside the Live App.</p>
-
-      <div class="card">
-        <form id="form" class="form">
-          <div class="status-row">
-            <span id="quotaLabel">1 free preview remaining</span>
-            <span class="pill" id="quotaPill">Free Trial</span>
-          </div>
-
-          <div>
-            <label for="committee">Committee</label>
-            <select id="committee">
-              <option value="ECOSOC">ECOSOC</option>
-              <option value="UNSC">UNSC</option>
-              <option value="GA1 (DISEC)">GA1 (DISEC)</option>
-              <option value="GA2 (ECOFIN)">GA2 (ECOFIN)</option>
-              <option value="GA3 (SOCHUM)">GA3 (SOCHUM)</option>
-              <option value="HRC">HRC</option>
-              <option value="WHO">WHO</option>
-              <option value="UNHCR">UNHCR</option>
-              <option value="UNEP">UNEP</option>
-            </select>
-          </div>
-
-          <div class="row">
-            <div>
-              <label for="country">Country</label>
-              <input id="country" value="Republic of Azerbaijan" required />
-            </div>
-            <div>
-              <label for="time">Duration</label>
-              <select id="time">
-                <option value="45">45s</option>
-                <option value="60" selected>60s</option>
-                <option value="90">90s</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label for="agenda">Agenda Topic</label>
-            <textarea id="agenda" required>Financing sustainable digital infrastructure in developing economies</textarea>
-          </div>
-
-          <button type="submit" id="genBtn" class="btn btn-dark">Generate Free Preview</button>
-
-          <div id="lockedBox" class="locked-box">
-            <p>Free preview used. Buy the $6 pass, then open the Live App and paste your Gumroad license key to unlock.</p>
-            <div class="locked-actions">
-              <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Buy Access ($6)</a>
-              <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer" class="btn btn-dark">Open Live App</a>
-            </div>
-          </div>
-        </form>
-      </div>
+    <div class="hero-wrap">
+        <h1 class="hero-title">Win Committee Before Unmod Starts.</h1>
+        <p class="hero-sub">
+            Generate timed floor speeches, sync your study guide PDF, counter POIs, and export full 2–3 page <strong>.docx</strong> UN resolutions.
+        </p>
     </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-    <div class="card">
-      <div class="sheet-head">
-        <div>
-          <div class="sheet-meta" id="meta">ECOSOC · 60-Second Opening</div>
-          <div class="sheet-title" id="title">Republic of Azerbaijan</div>
-        </div>
-        <div class="sheet-actions">
-          <button type="button" id="copyBtn" class="btn btn-ghost">Copy</button>
-          <button type="button" id="dlBtn" class="btn btn-ghost">.txt</button>
-        </div>
-      </div>
+st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+col1, col2, col3 = st.columns(3)
+with col1:
+    committee = st.text_input("Committee", value="ECOFIN")
+with col2:
+    country = st.text_input("Country / Delegation", value="Azerbaijan")
+with col3:
+    topic = st.text_input("Agenda Topic", value="Digital Trade & Sustainable Development")
 
-      <div id="draft" class="draft" contenteditable="true" spellcheck="true">Honorable Chair, distinguished delegates,
+s_col1, s_col2 = st.columns([2, 1])
+with s_col1:
+    speech_seconds = st.select_slider("Speaking Time (seconds)", options=[45, 60, 90], value=45)
+with s_col2:
+    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+    gen_free_btn = st.button("Generate Free Speech", use_container_width=True)
 
-The question of financing sustainable digital infrastructure in developing economies stands at the center of our collective stability and long-term development. When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to adapt and respond.
+if gen_free_btn:
+    if st.session_state.free_speech_used and not st.session_state.pass_unlocked:
+        st.warning("Free preview used. Unlock the **72-Hour Conference Pass ($6)** below.")
+    else:
+        with st.spinner("Drafting floor speech..."):
+            st.session_state.free_speech_text = generate_speech(
+                committee=committee,
+                country=country,
+                topic=topic,
+                seconds=speech_seconds,
+                context_snippet=st.session_state.study_guide_text if st.session_state.pass_unlocked else "",
+            )
+        if not st.session_state.pass_unlocked:
+            st.session_state.free_speech_used = True
 
-The delegation of the Republic of Azerbaijan believes effective policy in ECOSOC must rest on multilateral cooperation, realistic financing, and verifiable accountability. Rather than repeating broad commitments, our bloc should design implementable clauses backed by transparent reporting and equitable technology transfer.
+if st.session_state.free_speech_text:
+    st.markdown(f'<div class="speech-output">{st.session_state.free_speech_text}</div>', unsafe_allow_html=True)
+st.markdown("</div>", unsafe_allow_html=True)
 
-By pairing global standards with local capacity-building, we can turn diplomatic consensus into measurable progress outside this chamber. We look forward to constructive lobbying and invite every delegation to join us in crafting a practical resolution.
+if not st.session_state.pass_unlocked:
+    st.markdown('<div class="glass-card-gold">', unsafe_allow_html=True)
+    st.markdown("#### Unlock Full War Room — 72-Hour Conference Pass ($6)")
+    p_col1, p_col2 = st.columns([1.1, 1.4])
+    with p_col1:
+        st.link_button("Get 72-Hour Pass ($6)", GUMROAD_LINK, use_container_width=True)
+    with p_col2:
+        with st.expander("Already bought a pass? Enter License Key / Code"):
+            key_input = st.text_input("License Key or Access Code", type="password", label_visibility="collapsed")
+            if st.button("Unlock War Room", use_container_width=True):
+                ok, msg = verify_gumroad_license(key_input)
+                if ok:
+                    st.session_state.pass_unlocked = True
+                    st.success(msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+    st.markdown("</div>", unsafe_allow_html=True)
+else:
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    pdf_file = st.file_uploader("Upload Background / Study Guide PDF", type=["pdf"])
+    if pdf_file is not None:
+        st.session_state.study_guide_name = pdf_file.name
+        st.session_state.study_guide_text = extract_pdf_text(pdf_file)
+        st.success(f"Synced **{st.session_state.study_guide_name}**")
+    st.markdown("</div>", unsafe_allow_html=True)
 
-Thank you, Chair.</div>
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    tab_res, tab_strat, tab_speech = st.tabs(["Resolution (.docx)", "Bloc & POI Strategy", "Unlimited Speeches"])
+    with tab_res:
+        rc1, rc2 = st.columns(2)
+        with rc1:
+            res_sponsors = st.text_input("Sponsors", value=country)
+        with rc2:
+            res_signatories = st.text_input("Signatories", value="France, Germany, Japan, Brazil, Türkiye")
 
-      <div class="sheet-foot">
-        <span>Editable preview draft</span>
-        <span id="stats">127 words · ~58s</span>
-      </div>
-    </div>
-  </main>
+        if st.button("Generate Full 2–3 Page UN Resolution", use_container_width=True):
+            with st.spinner("Drafting full UN resolution (preambulatory + operative clauses)..."):
+                st.session_state.full_resolution_text = generate_full_resolution(
+                    committee=committee,
+                    country=country,
+                    topic=topic,
+                    sponsors=res_sponsors,
+                    signatories=res_signatories,
+                    context_snippet=st.session_state.study_guide_text,
+                )
 
-  <footer class="wrap">
-    <span>Delegate AI — $6 one-time 72-Hour Pass</span>
-    <div class="foot-links">
-      <a href="https://delegate-ai.streamlit.app/#delegate-ai-live-mun-war-room" target="_blank" rel="noopener noreferrer">Open Live App</a>
-      <a href="https://delegateai1.gumroad.com/l/adqfue?wanted=true" target="_blank" rel="noopener noreferrer">Gumroad</a>
-      <a href="https://www.instagram.com/delegateai.mun?knvt=MXNuaWhnZWowcjV4OA==" target="_blank" rel="noopener noreferrer">Instagram</a>
-    </div>
-  </footer>
+        res_text = st.text_area(
+            "Generated Draft Resolution (editable before export)",
+            value=st.session_state.get("full_resolution_text", ""),
+            height=420,
+        )
+        st.session_state.full_resolution_text = res_text
 
-  <script>
-    const KEY = 'delegateai_preview_used_v2';
-    const form = document.getElementById('form');
-    const genBtn = document.getElementById('genBtn');
-    const lockedBox = document.getElementById('lockedBox');
-    const quotaLabel = document.getElementById('quotaLabel');
-    const quotaPill = document.getElementById('quotaPill');
-    const draft = document.getElementById('draft');
-    const meta = document.getElementById('meta');
-    const title = document.getElementById('title');
-    const stats = document.getElementById('stats');
-    const copyBtn = document.getElementById('copyBtn');
+        if res_text.strip():
+            docx_data = build_resolution_docx(
+                committee=committee,
+                country=country,
+                topic=topic,
+                sponsors=res_sponsors,
+                signatories=res_signatories,
+                resolution_text=res_text,
+            )
+            safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", (country or "delegate").strip()).lower()
+            st.download_button(
+                label="Download Full UN Resolution (.docx)",
+                data=docx_data,
+                file_name=f"{safe_slug}_draft_resolution.docx",
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                use_container_width=True,
+            )
+    with tab_strat:
+        if st.button("Generate Bloc & POI Strategy", use_container_width=True):
+            with st.spinner("Analyzing committee positioning..."):
+                st.session_state.strategy_output = generate_strategy_pack(
+                    committee=committee,
+                    country=country,
+                    topic=topic,
+                    context_snippet=st.session_state.study_guide_text,
+                )
+        if st.session_state.strategy_output:
+            st.markdown(st.session_state.strategy_output)
+    with tab_speech:
+        extra_secs = st.selectbox("Select Speech Duration", options=[30, 45, 60, 90, 120], index=1)
+        if st.button("Generate New Floor Speech", use_container_width=True):
+            with st.spinner("Writing floor speech..."):
+                draft = generate_speech(
+                    committee=committee,
+                    country=country,
+                    topic=topic,
+                    seconds=extra_secs,
+                    context_snippet=st.session_state.study_guide_text,
+                )
+            st.markdown(f'<div class="speech-output">{draft}</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    function used() {
-      return localStorage.getItem(KEY) === '1';
-    }
-
-    function syncUI() {
-      if (used()) {
-        genBtn.disabled = true;
-        genBtn.textContent = 'Free Preview Used';
-        quotaLabel.textContent = '0 free previews left';
-        quotaPill.textContent = 'Unlock in App';
-        lockedBox.style.display = 'block';
-      } else {
-        genBtn.disabled = false;
-        genBtn.textContent = 'Generate Free Preview';
-        quotaLabel.textContent = '1 free preview remaining';
-        quotaPill.textContent = 'Free Trial';
-        lockedBox.style.display = 'none';
-      }
-    }
-
-    function updateStats() {
-      const text = draft.innerText.trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      stats.textContent = `${words} words · ~${Math.round(words / 2.18)}s`;
-    }
-
-    function buildSpeech(committee, country, time, agenda) {
-      const topic = agenda.toLowerCase();
-      const templates = {
-        45:
-          `Honorable Chair, distinguished delegates,\n\n` +
-          `Addressing ${topic} requires coordinated, immediate action rather than repetitive debate. ` +
-          `Too often, strong declarations fail because they lack realistic funding, clear timelines, and measurable accountability.\n\n` +
-          `The delegation of ${country} believes our work in ${committee} must prioritize practical frameworks that respect national sovereignty while accelerating regional cooperation. ` +
-          `We propose aligning technical assistance with transparent progress benchmarks so every participating state can deliver tangible results.\n\n` +
-          `${country} stands ready to collaborate across blocs to draft a focused, implementable resolution.\n\n` +
-          `Thank you, Chair.`,
-
-        60:
-          `Honorable Chair, distinguished delegates,\n\n` +
-          `The question of ${topic} stands at the center of our collective stability and long-term development. ` +
-          `When international frameworks stall, the sharpest consequences fall on communities with the fewest resources to adapt and respond.\n\n` +
-          `The delegation of ${country} believes effective policy in ${committee} must rest on multilateral cooperation, realistic financing, and verifiable accountability. ` +
-          `Rather than repeating broad commitments, our bloc should design implementable clauses backed by transparent reporting and equitable technology transfer.\n\n` +
-          `By pairing global standards with local capacity-building, we can turn diplomatic consensus into measurable progress outside this chamber. ` +
-          `We look forward to constructive lobbying and invite every delegation to join us in crafting a practical resolution.\n\n` +
-          `Thank you, Chair.`,
-
-        90:
-          `Honorable Chair, esteemed members of the dais, and distinguished delegates,\n\n` +
-          `Across every region represented in this room, the realities surrounding ${topic} test whether multilateralism can still deliver tangible results. ` +
-          `Too often, past resolutions have articulated sound principles while leaving the hardest operational questions—financing, implementation, and oversight—unanswered.\n\n` +
-          `The delegation of ${country} enters ${committee} with a clear conviction: lasting solutions require aligning national priorities with international standards, ensuring equitable access to technical expertise, and protecting vulnerable populations from systemic shocks.\n\n` +
-          `Specifically, our delegation proposes three pillars for today's working papers: first, transparent monitoring and annual reporting mechanisms that track real progress; second, targeted public-private and blended-finance partnerships that lower barriers to entry for developing economies; and third, regional coordination hubs that translate broad policy into local implementation.\n\n` +
-          `Diplomacy is measured not by the elegance of our opening statements, but by the durability of the frameworks we leave behind. ` +
-          `${country} stands ready to work across regional lines during unmoderated caucus to produce a resolution worthy of this council.\n\n` +
-          `Thank you, Chair.`
-      };
-      return templates[time] || templates[60];
-    }
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (used()) return syncUI();
-
-      const committee = document.getElementById('committee').value;
-      const country = document.getElementById('country').value.trim() || 'Delegation';
-      const time = document.getElementById('time').value;
-      const agenda = document.getElementById('agenda').value.trim();
-
-      meta.textContent = `${committee} · ${time}-Second Opening`;
-      title.textContent = country;
-      draft.textContent = buildSpeech(committee, country, time, agenda);
-
-      localStorage.setItem(KEY, '1');
-      updateStats();
-      syncUI();
-    });
-
-    draft.addEventListener('input', updateStats);
-
-    copyBtn.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(draft.innerText.trim());
-      copyBtn.textContent = 'Copied';
-      setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
-    });
-
-    document.getElementById('dlBtn').addEventListener('click', () => {
-      const blob = new Blob([draft.innerText.trim()], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'delegate_ai_speech.txt';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    updateStats();
-    syncUI();
-  </script>
-</body>
-</html>
+    if st.button("Lock / Preview Free View"):
+        st.session_state.pass_unlocked = False
+        st.rerun()
