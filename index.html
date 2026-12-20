@@ -195,7 +195,7 @@
 
           <div>
             <label for="committee">Committee</label>
-            <input id="committee" type="text" placeholder="Type committee name and press Enter" required />
+            <input id="committee" type="text" placeholder="Type a real MUN committee (e.g., UNSC, ECOSOC, DISEC)" required />
           </div>
 
           <div id="committeeError" class="error-msg"></div>
@@ -286,51 +286,101 @@ Thank you, Chair.</div>
     const committeeInput = document.getElementById('committee');
     const committeeError = document.getElementById('committeeError');
 
-    const KNOWN_COMMITTEES = new Set([
-      'UNSC', 'SECURITY COUNCIL', 'ECOSOC', 'GA', 'GENERAL ASSEMBLY',
-      'DISEC', 'GA1', 'GA1 (DISEC)', 'ECOFIN', 'GA2', 'GA2 (ECOFIN)',
-      'SOCHUM', 'GA3', 'GA3 (SOCHUM)', 'SPECPOL', 'GA4', 'LEGAL', 'GA6',
-      'HRC', 'HUMAN RIGHTS COUNCIL', 'WHO', 'UNHCR', 'UNEP', 'UNICEF',
-      'UNESCO', 'UNDP', 'UNODC', 'UNWOMEN', 'UN WOMEN', 'NATO', 'EU',
-      'EUROPEAN UNION', 'ICJ', 'IAEA', 'IMF', 'WTO', 'COP', 'UNFCCC',
-      'INTERPOL', 'AFRICAN UNION', 'AU', 'ARAB LEAGUE', 'OSCE'
+    // STRICT ALLOW-LIST ONLY (no blocklist)
+    const ALLOWED_COMMITTEES = new Set([
+      // Core UN Organs
+      'GA', 'UNGA', 'GENERAL ASSEMBLY', 'UNITED NATIONS GENERAL ASSEMBLY',
+      'SC', 'UNSC', 'SECURITY COUNCIL', 'UNITED NATIONS SECURITY COUNCIL',
+      'ECOSOC', 'ECONOMIC AND SOCIAL COUNCIL', 'TRUSTEESHIP COUNCIL',
+      'ICJ', 'INTERNATIONAL COURT OF JUSTICE', 'SECRETARIAT',
+
+      // General Assembly Committees (1-6)
+      'GA1', 'GA 1', 'DISEC', 'FIRST COMMITTEE', 'GA1 (DISEC)', 'DISARMAMENT AND INTERNATIONAL SECURITY', 'DISARMAMENT AND INTERNATIONAL SECURITY COMMITTEE',
+      'GA2', 'GA 2', 'ECOFIN', 'SECOND COMMITTEE', 'GA2 (ECOFIN)', 'ECONOMIC AND FINANCIAL', 'ECONOMIC AND FINANCIAL COMMITTEE',
+      'GA3', 'GA 3', 'SOCHUM', 'THIRD COMMITTEE', 'GA3 (SOCHUM)', 'SOCIAL, HUMANITARIAN AND CULTURAL', 'SOCIAL HUMANITARIAN AND CULTURAL COMMITTEE',
+      'GA4', 'GA 4', 'SPECPOL', 'FOURTH COMMITTEE', 'GA4 (SPECPOL)', 'SPECIAL POLITICAL AND DECOLONIZATION',
+      'GA5', 'GA 5', 'FIFTH COMMITTEE', 'ADMINISTRATIVE AND BUDGETARY', 'ADMIN AND BUDGETARY',
+      'GA6', 'GA 6', 'LEGAL', 'SIXTH COMMITTEE', 'GA6 (LEGAL)', 'LEGAL COMMITTEE',
+
+      // UN Specialized Agencies, Funds & Programmes
+      'WHO', 'WORLD HEALTH ORGANIZATION',
+      'UNICEF', 'UNITED NATIONS CHILDRENS FUND', "UNITED NATIONS CHILDREN'S FUND",
+      'UNESCO', 'UNITED NATIONS EDUCATIONAL, SCIENTIFIC AND CULTURAL ORGANIZATION',
+      'UNHCR', 'HIGH COMMISSIONER FOR REFUGEES', 'UN REFUGEE AGENCY',
+      'UNEP', 'UNITED NATIONS ENVIRONMENT PROGRAMME', 'UNITED NATIONS ENVIRONMENT PROGRAM',
+      'UNDP', 'UNITED NATIONS DEVELOPMENT PROGRAMME', 'UNITED NATIONS DEVELOPMENT PROGRAM',
+      'UNODC', 'UNITED NATIONS OFFICE ON DRUGS AND CRIME',
+      'UNHRC', 'HRC', 'HUMAN RIGHTS COUNCIL', 'UNITED NATIONS HUMAN RIGHTS COUNCIL',
+      'UNWOMEN', 'UN WOMEN', 'CSW', 'COMMISSION ON THE STATUS OF WOMEN',
+      'UNFPA', 'UNITED NATIONS POPULATION FUND',
+      'UNRWA', 'UN-HABITAT', 'UN HABITAT', 'WFP', 'WORLD FOOD PROGRAMME', 'WORLD FOOD PROGRAM',
+      'FAO', 'FOOD AND AGRICULTURE ORGANIZATION',
+      'ILO', 'INTERNATIONAL LABOUR ORGANIZATION', 'INTERNATIONAL LABOR ORGANIZATION',
+      'IMO', 'INTERNATIONAL MARITIME ORGANIZATION',
+      'ICAO', 'INTERNATIONAL CIVIL AVIATION ORGANIZATION',
+      'ITU', 'INTERNATIONAL TELECOMMUNICATION UNION',
+      'UPU', 'UNIVERSAL POSTAL UNION',
+      'WMO', 'WORLD METEOROLOGICAL ORGANIZATION',
+      'WIPO', 'WORLD INTELLECTUAL PROPERTY ORGANIZATION',
+      'UNIDO', 'UNITED NATIONS INDUSTRIAL DEVELOPMENT ORGANIZATION',
+      'UNWTO', 'UN TOURISM', 'WORLD TOURISM ORGANIZATION',
+      'IAEA', 'INTERNATIONAL ATOMIC ENERGY AGENCY',
+      'UNCTAD', 'UNAIDS', 'UNOOSA', 'UNDRR', 'UNOPS', 'OCHA', 'UNITAR', 'UNFCCC', 'COP',
+
+      // Financial & Trade Bodies
+      'IMF', 'INTERNATIONAL MONETARY FUND',
+      'WORLD BANK', 'IBRD', 'IDA', 'IFC', 'WTO', 'WORLD TRADE ORGANIZATION',
+      'OECD', 'G7', 'G20', 'BRICS', 'OPEC',
+
+      // Regional & International Organizations
+      'NATO', 'NORTH ATLANTIC TREATY ORGANIZATION',
+      'EU', 'EUROPEAN UNION', 'EUROPEAN COUNCIL', 'EUROPEAN PARLIAMENT', 'EUROPEAN COMMISSION',
+      'AU', 'AFRICAN UNION', 'ARAB LEAGUE', 'LEAGUE OF ARAB STATES',
+      'OAS', 'ORGANIZATION OF AMERICAN STATES',
+      'ASEAN', 'ASSOCIATION OF SOUTHEAST ASIAN NATIONS',
+      'OSCE', 'ORGANIZATION FOR SECURITY AND CO-OPERATION IN EUROPE',
+      'OIC', 'ORGANIZATION OF ISLAMIC COOPERATION', 'NAM', 'NON-ALIGNED MOVEMENT',
+      'COMMONWEALTH', 'COUNCIL OF EUROPE', 'ARCTIC COUNCIL', 'SCO', 'SHANGHAI COOPERATION ORGANISATION',
+      'INTERPOL', 'ICC', 'INTERNATIONAL CRIMINAL COURT', 'PCA', 'PERMANENT COURT OF ARBITRATION',
+      'ITLOS', 'CD', 'CONFERENCE ON DISARMAMENT', 'CND', 'COMMISSION ON NARCOTIC DRUGS',
+      'CCPCJ', 'UNFF', 'UNITED NATIONS FORUM ON FORESTS', 'UNPBC', 'PEACEBUILDING COMMISSION',
+      'AP', 'EC', 'ECOSOC COMMISSION', 'UNSC HISTORICAL',
+
+      // Standard MUN Crisis & Specialized Formats
+      'CRISIS', 'CRISIS COMMITTEE', 'HISTORICAL CRISIS', 'HCC', 'HISTORICAL SECURITY COUNCIL', 'HSC',
+      'FUTURISTIC CRISIS', 'FCC', 'FUTURISTIC SECURITY COUNCIL', 'FSC',
+      'JOINT CRISIS', 'JCC', 'JOINT CRISIS COMMITTEE', 'CABINET', 'SECURITY CABINET',
+      'PRESS CORPS', 'IPC', 'INTERNATIONAL PRESS CORPS', 'IP', 'INTERNATIONAL PRESS',
+      'US SENATE', 'U.S. SENATE', 'HOUSE OF COMMONS', 'BUNDESTAG', 'PARLIAMENT',
+      'POLITBURO', 'UNCSW', 'SPECIAL SUMMIT', 'SUMMIT', 'GENERAL ASSEMBLY PLENARY',
+      'SPECIAL CONFERENCE', 'SPECCON', 'APPROVAL PANEL'
     ]);
 
-    const BLOCKED_TERMS = [
-      'diddy', 'meme', 'skibidi', 'ohio', 'sigma', 'rizz', 'fart', 'poop',
-      'shit', 'fuck', 'bitch', 'ass', 'dick', 'porn', 'xxx', 'nazi', 'hitler',
-      'test', 'asdf', 'qwerty', 'lol', 'lmao', 'bruh'
+    const ALLOWED_PATTERNS = [
+      /^COP\s*\d{1,2}$/i,
+      /^GA\s*[1-6](\s*\((DISEC|ECOFIN|SOCHUM|SPECPOL|ADMIN|LEGAL)\))?$/i
     ];
+
+    function normalizeCommittee(raw) {
+      return raw
+        .toUpperCase()
+        .replace(/[^A-Z0-9\s()-]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function validateCommittee(raw) {
       const cleaned = raw.replace(/\s+/g, ' ').trim();
-      const lower = cleaned.toLowerCase();
+      const norm = normalizeCommittee(cleaned);
 
-      if (cleaned.length < 2 || cleaned.length > 80) {
-        return { ok: false, msg: 'Enter a valid committee name or acronym (e.g., UNSC, ECOSOC, DISEC).' };
-      }
-
-      if (BLOCKED_TERMS.some((term) => new RegExp(`\\b${term}\\b`, 'i').test(lower))) {
-        return { ok: false, msg: 'That is not a real MUN committee. Enter a real UN, regional, or crisis committee.' };
-      }
-
-      const upper = cleaned.toUpperCase();
-      if (KNOWN_COMMITTEES.has(upper)) {
+      if (ALLOWED_COMMITTEES.has(norm) || ALLOWED_PATTERNS.some((re) => re.test(norm))) {
         return { ok: true, value: cleaned };
       }
 
-      const looksLikeCommittee =
-        /\b(council|assembly|committee|commission|board|parliament|forum|tribunal|court|cabinet|crisis|agency|organization|programme|program|senate|summit)\b/i.test(cleaned) ||
-        /^(UN|GA|SC|EC|EU|AU|WHO|FAO|ILO|WTO|IMF|JCC|HCC|DISEC|ECOFIN|SOCHUM|SPECPOL)[A-Z0-9\s()-]*$/i.test(cleaned);
-
-      if (!looksLikeCommittee) {
-        return {
-          ok: false,
-          msg: 'Unrecognized committee. Use a known acronym (UNSC, ECOSOC, DISEC, WHO) or include a body word like Council, Assembly, Committee, or Crisis.'
-        };
-      }
-
-      return { ok: true, value: cleaned };
+      return {
+        ok: false,
+        msg: 'Only recognized MUN committees are allowed (e.g., UNSC, ECOSOC, DISEC, ECOFIN, SOCHUM, HRC, WHO, UNHCR, UNICEF, NATO, EU, ICJ, Historical Crisis, JCC).'
+      };
     }
 
     function used() {
